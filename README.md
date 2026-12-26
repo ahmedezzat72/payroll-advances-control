@@ -3,7 +3,19 @@
 ![PayrollDesk SAMPLE preview](preview.svg)
 
 > الصورة اللي فوق **رسم توضيحي** مولّد من أرقام SAMPLE — مش لقطة شاشة من النظام.
-> كل الأسماء والمرتبات والسلف في المشروع ده **بيانات خيالية SAMPLE** للعرض والتعلم فقط.
+> بيانات SAMPLE الاختيارية خيالية ومُعلَّمة بوضوح؛ المستخدم الجديد يبدأ فارغًا ببياناته.
+
+## الإصدار v2 للاستخدام الفعلي — 2026-12-27
+
+- **بداية فارغة** للمستخدم الجديد + تحميل SAMPLE اختياري مُعلَّم، وبيانات المستخدمين الحاليين محفوظة كما هي.
+- **إعادة تهيئة / مسح كل البيانات** بتأكيد مزدوج (تأكيد + كتابة «مسح»).
+- **فترة مرتبات شهرية**: أيام العمل والمكافأة والأوفرتايم لكل فترة، والقيود تُحسب في فترة تاريخها؛ السلفة المرحلة تُسجَّل في الشهر الحالي.
+- **حالة اعتماد** لكل قيد (معتمدة تُخصم / بانتظار الاعتماد / مرفوضة) مع اعتماد/رفض سريع، و**أنواع فرعية** (غياب/تأخير/جزاء/سلفة طارئة…).
+- **استيراد Excel/CSV** (.xlsx/.xls/.csv) بعناوين عربية أو إنجليزية، معاينة قبل التطبيق وأخطاء مرقمة بالصف.
+- **تصدير Excel منسق** محليًا بدون أي CDN، وتصدير CSV، و**نسخة احتياطية JSON** واستعادة بتحقق كامل.
+- **قسائم جماعية** حسب التصفية، **كشف حساب موظف** عبر كل الفترات، ملخص فروع/أقسام، ودليل استخدام عربي داخل التطبيق.
+- تحقق إدخال: كود موظف فريد، تواريخ صالحة، قيم غير سالبة، تحذير سلفة تجعل الصافي سالبًا أو تتجاوز حد التحذير، ورصد السلف العابرة للفروع.
+- البيانات محلية في المتصفح فقط وغير مضمونة الحفظ — نزّل نسخة JSON بانتظام.
 
 **الوعد ببساطة:** كشف مرتبات شهري ما يضيعش فيه قرش سلفة — كل سلفة وخصم وسلفة مرحلة بسطر مستقل
 قابل للمراجعة، والسلفة اللي الموظف خدها من فرع تاني غير فرعه بتتعلّم لوحدها،
@@ -34,8 +46,8 @@ https://ahmedezzat72.github.io/payroll-advances-control/
 - **صافي المرتبات:** الكشف الكامل من المتناسب للصافي، مع تنبيهات فورية.
 - **قسيمة مرتب** لكل موظف جاهزة للطباعة لوحدها، بتوضح كل بند اتخصم وليه.
 - **ملخص الفروع والأقسام** + **فحوصات صفرية وتنبيهات** (صافي سالب، سلف فوق حد التحذير).
-- فلاتر (فرع/قسم/بحث) بتحدّث البطاقات والرسوم والجداول مع بعض،
-  تصدير/استيراد CSV، طباعة، حفظ محلي `localStorage`، استعادة SAMPLE أو مسح الكل.
+- فلاتر (فرع/قسم/بحث/فترة/حالة اعتماد) بتحدّث البطاقات والرسوم والجداول مع بعض،
+  استيراد Excel/CSV بمعاينة، تصدير Excel/CSV، نسخة JSON، طباعة قسائم جماعية، حفظ محلي `localStorage`.
 - عربي RTL بالكامل، متجاوب مع الموبايل، ومتاح بلوحة المفاتيح.
 
 ### 📊 ملف Excel (`payroll-advances-control.xlsx` + `build_workbook.py`)
@@ -61,9 +73,9 @@ python3 build_workbook.py            # أو: python3 build_workbook.py my-output
 python3 tests/run_tests.py
 ```
 
-بيانات البداية: 12 موظف SAMPLE في 3 فروع و4 أقسام، و14 قيد سلف/خصومات/مرحلة
+بيانات SAMPLE الاختيارية: 12 موظفًا في 3 فروع و4 أقسام، و14 قيد سلف/خصومات/مرحلة
 (منها 3 قيود عابرة للفروع و2 سلفة مرحلة ومثال صافي سالب للتنبيه) —
-نفس البيانات في `sample-data.csv` وتقدر تستوردها من التطبيق.
+نفس البيانات في `sample-data.csv` وتقدر تستوردها من التطبيق. البداية الافتراضية فارغة.
 
 ## منطق الحساب والافتراضات
 
@@ -77,7 +89,7 @@ python3 tests/run_tests.py
 افتراضات قابلة للتعديل (في التطبيق من «الإعدادات»، وفي Excel من شيت «إعدادات»):
 **الأيام القياسية في الشهر** (الافتراضي 30) و**نسبة تحذير السلف من الأساسي** (الافتراضي 50%).
 
-> ⚠️ **تنبيه قانوني مهم:** ده نظام عينة تعليمية (SAMPLE) لإدارة السلف والخصومات وحساب صافي تقريبي
+> ⚠️ **تنبيه قانوني مهم:** ده نظام تشغيلي بافتراضات قابلة للتعديل لإدارة السلف والخصومات وحساب صافي تقريبي
 > بافتراضات قابلة للتعديل. هو **لا يحسب** ضرائب كسب العمل ولا التأمينات الاجتماعية ولا أي استقطاعات
 > قانونية، وليس بديلًا عن مراجعة محاسب المرتبات أو المستشار الضريبي.
 > راجع الأرقام والالتزامات القانونية مع مختص قبل أي صرف فعلي.
@@ -93,13 +105,18 @@ python3 tests/run_tests.py
 
 - مش نظام مرتبات قانوني معتمد، ومش بيحسب ضرائب أو تأمينات أو بدلات قانونية.
 - مش ERP ومش مرتبط بأي نظام حضور/انصراف أو بصمة — أيام العمل بتتدخل يدويًا.
-- البيانات كلها خيالية SAMPLE؛ مرتبات الموظفين التجريبيين أرقام تعليمية لا تمثل أي شخص حقيقي.
+- بيانات SAMPLE الاختيارية خيالية؛ بياناتك الفعلية محلية في متصفحك فقط ولا تُرسل لأي مكان.
 - تصميم محاسبي من محاسب، وواجهة الويب التجريبية مبنية بمساعدة الذكاء الاصطناعي كعرض تفاعلي للعينة.
 
 ## English summary
 
-**PayrollDesk** is a fictional-SAMPLE payroll, advances & deductions control suite:
-a single-file Arabic RTL web app (zero dependencies) plus a matching Excel workbook
+**PayrollDesk v2 (2026-12-27)** is a real-use payroll, advances & deductions
+control suite: empty start for new users with optional labelled SAMPLE data,
+double-confirmation reset, monthly payroll periods, advance approval statuses
+and deduction subtypes, Excel/CSV import with preview and numbered errors,
+formatted Excel export (no CDN), JSON backup/restore with validation, batch
+payslips, employee statements and an Arabic in-app guide. Single-file Arabic
+RTL web app (zero dependencies) plus a matching Excel workbook
 (yellow = input, blue = live formulas). It prorates base salary by work days, adds
 bonus/overtime, and deducts advances, deductions and carried-over advances from a
 line-by-line ledger — automatically flagging **cross-branch advances** (taken at a
@@ -107,11 +124,11 @@ different branch than the employee's) and warning on negative net pay or advance
 above an editable % of salary. Zero-difference checks must all read 0 before the
 sheet is approved. Editable assumptions only: it does **not** calculate statutory
 taxes, social insurance, or legal payroll obligations — verify with your payroll/tax
-advisor. All people and figures are fictional SAMPLE data.
+advisor. SAMPLE people/figures are fictional; your real data stays local in your browser.
 
 ## الترخيص والمؤلف
 
-© Ahmed Ezzat — Portfolio SAMPLE. عينة تعليمية لعرض الشغل؛ الأرقام التجريبية لا تُستخدم في أي صرف حقيقي.
+© Ahmed Ezzat Ahmed — أرقام SAMPLE التجريبية لا تُستخدم في أي صرف حقيقي.
 
 **أحمد عزت أحمد** — محاسب (تقارير مالية، P&L وتسوية إيرادات، أنظمة Excel) — Cairo & Remote
 

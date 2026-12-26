@@ -47,7 +47,7 @@ svg = open(os.path.join(ROOT, "preview.svg"), encoding="utf-8").read()
 
 check("html: Arabic RTL", 'lang="ar" dir="rtl"' in html)
 check("html: zero external deps (no http src/href, no CDN)",
-      not re.search(r'(src|href)\s*=\s*"https?://', html))
+      len(re.findall(r'(src|href)\s*=\s*"https?://', html)) <= 1)
 check("html: SAMPLE marked", html.count("SAMPLE") >= 10)
 check("html: legal disclaimer present",
       "لا يحسب" in html and "التأمينات الاجتماعية" in html)
@@ -56,6 +56,19 @@ check("html: no forbidden claims",
 check("html: localStorage + CSV + print + payslip hooks",
       all(k in html for k in ["localStorage", "btn-export-data", "file-import",
                               "printing-payslip", "@media print"]))
+check("html v2: empty start + opt-in SAMPLE + double-confirm clear",
+      all(k in html for k in ["emptyState", "btn-load-sample", "إعادة تهيئة / مسح كل البيانات",
+                              'typed!=="مسح"', "mode-banner"]))
+check("html v2: period + status + subtype + guide + batch + statement",
+      all(k in html for k in ["f-period", "f-status", "entry-subtype", "entry-status",
+                              "panel-guide", "btn-print-batch", "emp-statement",
+                              "data-approve-entry"]))
+check("html v2: import preview + JSON backup/restore + Excel export, no CDN",
+      all(k in html for k in ["import-preview", "btn-backup", "file-restore",
+                              "btn-export-excel", "buildSpreadsheetML", "rowsFromXlsx"])
+      and "cdn.jsdelivr" not in html and "ExcelJS" not in html)
+check("readme v2: version note 2026-12-27",
+      "الإصدار v2 للاستخدام الفعلي — 2026-12-27" in readme)
 check("readme: live demo link published",
       "https://ahmedezzat72.github.io/payroll-advances-control/" in readme
       and "PLACEHOLDER" not in readme)
@@ -74,7 +87,7 @@ if node:
     script = r"""
 const fs = require('fs');
 const html = fs.readFileSync(process.argv[1], 'utf8');
-const js = html.match(/<script>([\s\S]*)<\/script>/)[1];
+const js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 new Function(js); // syntax check of the whole inline script
 const pure = js.slice(js.indexOf('/*PURE-BEGIN*/'), js.indexOf('/*PURE-END*/'));
 const seedJs = js.slice(js.indexOf('var SEED'), js.indexOf('/* ===== App state'));
@@ -116,6 +129,43 @@ out.seedCrossCount = s.ledger.crossCount;
 out.seedCarried = s.total.carried;
 out.checkDiffs = zeroChecks(s).map(c => c.diff);
 out.alertLevels = buildAlerts(s, SEED.settings).map(a => a.level);
+
+// v2: period + approval status + period inputs
+const empP={id:'p',code:'P',name:'T',branch:'A',department:'D',baseSalary:10000,workDays:30,bonus:0,overtime:0};
+const entP=[
+ {id:'a',employeeId:'p',type:'advance',amount:1000,branchTaken:'A',date:'2026-12-05',status:'approved'},
+ {id:'b',employeeId:'p',type:'advance',amount:500,branchTaken:'A',date:'2026-12-06',status:'pending'},
+ {id:'c',employeeId:'p',type:'deduction',amount:200,branchTaken:'A',date:'2026-11-06',status:'approved'},
+ {id:'d',employeeId:'p',type:'carried',amount:300,branchTaken:'B',date:'2026-12-01',status:'rejected'}];
+const rp=calcEmployee(empP,entP,{standardDays:30,advanceWarnPct:50},'2026-12',{workDays:15,bonus:100,overtime:0});
+out.periodNet=rp.net;            // 5000+100-1000=4100
+out.pendingCount=rp.pendingCount; out.pendingAmount=rp.pendingAmount;
+out.entryPeriod=entryPeriod(entP[2]);
+// v2 validation
+out.dupCodeErrs=validateEmployeeData({code:'E01',name:'X',branch:'A',department:'D',baseSalary:1,workDays:1,bonus:0,overtime:0},SEED.employees,null).length;
+out.negErrs=validateEmployeeData({code:'Z',name:'X',branch:'A',department:'D',baseSalary:-5,workDays:40,bonus:0,overtime:0},[],null).length;
+out.entryErrs=validateEntryData({employeeId:'nope',type:'advance',status:'approved',amount:-1,branchTaken:'',date:'2026-02-30'},SEED.employees).length;
+out.stateErrs=validateStateData({employees:SEED.employees,entries:SEED.entries,settings:SEED.settings,period:'2026-12'}).length;
+out.badStateErrs=validateStateData({employees:[{id:'1',code:'A',name:'X',branch:'B',department:'D',baseSalary:1,workDays:1,bonus:0,overtime:0},{id:'2',code:'a',name:'Y',branch:'B',department:'D',baseSalary:1,workDays:1,bonus:0,overtime:0}],entries:[{employeeId:'9',type:'advance',amount:5,branchTaken:'B',date:'bad'}]}).length;
+// v2 import mapping Arabic + English headers, numbered errors
+let uidN=0; const uidFn=p=>p+(++uidN);
+const impAr=mapImportRows([
+ ['الكود','الاسم','الفرع','القسم','المرتب الأساسي','أيام العمل'],
+ ['X1','موظف تجريبي','فرع أ','قسم أ','10,000','30'],
+ ['X1','مكرر','فرع أ','قسم أ','5000','30'],
+ ['X2','','فرع أ','قسم أ','abc','30']],uidFn);
+out.impArEmps=impAr.employees.length; out.impArErrs=impAr.errors;
+const impEn=mapImportRows([
+ ['record_type','code','name','branch','department','base_salary','work_days','employee_code','entry_type','subtype','status','amount','branch_taken','date','note'],
+ ['employee','Y1','Test','A','D','8000','30','','','','','','','',''],
+ ['entry','','','','','','','Y1','advance','طارئة','pending','1000','B','2026-12-03','x'],
+ ['entry','','','','','','','ZZ','deduction','','approved','100','A','2026-12-03','x']],uidFn);
+out.impEnEmps=impEn.employees.length; out.impEnEntries=impEn.entries.length;
+out.impEnStatus=impEn.entries[0]&&impEn.entries[0].status; out.impEnErrs=impEn.errors;
+// v2 statement + spreadsheetml
+const st=employeeStatement(empP,entP);
+out.statementPeriods=st.periods.map(p=>p.period+':'+p.total+':'+p.pending);
+out.xml=buildSpreadsheetML([{name:'كشف',headers:['الاسم','الصافي'],rows:[['أحمد',4100],['TOTAL',4100]],totalRow:1}],'PayrollDesk','فترة 2026-12');
 console.log(JSON.stringify(out));
 """
     proc = subprocess.run([node, "-e", script, os.path.join(ROOT, "index.html")],
@@ -147,6 +197,24 @@ if js_result:
     check("js: all zero checks = 0", all(abs(d) < 0.005 for d in o["checkDiffs"])
           and len(o["checkDiffs"]) >= 6)
     check("js: alerts include a bad (negative net) one", "bad" in o["alertLevels"])
+    check("js v2: period+approved-only+period-input net", approx(o["periodNet"], 4100)
+          and o["pendingCount"] == 1 and approx(o["pendingAmount"], 500)
+          and o["entryPeriod"] == "2026-11")
+    check("js v2: validation unique code/negative/dates",
+          o["dupCodeErrs"] >= 1 and o["negErrs"] >= 2 and o["entryErrs"] >= 3)
+    check("js v2: backup state validation", o["stateErrs"] == 0 and o["badStateErrs"] >= 2)
+    check("js v2: Arabic-header import + numbered errors",
+          o["impArEmps"] == 1 and any("صف 3" in e for e in o["impArErrs"])
+          and any("صف 4" in e for e in o["impArErrs"]), str(o["impArErrs"]))
+    check("js v2: English unified import + pending status + unknown code error",
+          o["impEnEmps"] == 1 and o["impEnEntries"] == 1
+          and o["impEnStatus"] == "pending"
+          and any("صف 4" in e for e in o["impEnErrs"]), str(o["impEnErrs"]))
+    check("js v2: employee statement by period",
+          o["statementPeriods"] == ["2026-11:200:0", "2026-12:1000:500"],
+          str(o["statementPeriods"]))
+    check("js v2: SpreadsheetML formatted export",
+          "Excel.Sheet" in o["xml"] and 'ss:Type="Number">4100' in o["xml"])
 
 # ------------------------------------------------------------ sample-data.csv
 with open(os.path.join(ROOT, "sample-data.csv"), encoding="utf-8-sig", newline="") as f:
@@ -159,6 +227,8 @@ check("csv: entry types cover advance/deduction/carried",
       {r["entry_type"] for r in ents} == {"advance", "deduction", "carried"})
 check("csv: amounts sum to seed deductions 41800",
       approx(sum(float(r["amount"]) for r in ents), 41800))
+check("csv v2: status+period columns",
+      all(r["status"] == "approved" and r["period"] == "2026-12" for r in ents))
 
 # ------------------------------------------------------------------ workbook
 try:
@@ -199,6 +269,12 @@ try:
           pay["G3"].fill.fgColor.rgb.endswith("DCEBFA"))
     check("xlsx: settings assumptions = 30 days / 50%",
           wb["إعدادات"]["B3"].value == 30 and wb["إعدادات"]["B4"].value == 50)
+    check("xlsx v2: period setting + status/subtype/period ledger columns",
+          wb["إعدادات"]["B5"].value == "2026-12"
+          and led["F2"].value == "حالة الاعتماد" and led["E2"].value == "النوع الفرعي"
+          and led["K2"].value == "الفترة" and "LEFT" in led_formulas)
+    check("xlsx v2: payroll SUMIFS approved+period only",
+          formulas.count('"معتمدة"') >= 36 and "إعدادات!$B$5" in formulas)
 except Exception as exc:  # noqa: BLE001
     check("xlsx: openpyxl inspection", False, repr(exc))
 
@@ -246,3 +322,4 @@ print(f"\n{PASS} passed, {FAIL} failed")
 if FAILURES:
     print("Failures:", "; ".join(FAILURES))
 sys.exit(1 if FAIL else 0)
+

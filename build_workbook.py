@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-PayrollDesk — Payroll, Advances & Deductions Control (SAMPLE)
+PayrollDesk v2 — Payroll, Advances & Deductions Control (real-use, SAMPLE seed)
 Standalone openpyxl builder for payroll-advances-control.xlsx
 
 Usage:  python3 build_workbook.py [output.xlsx]
@@ -152,8 +152,13 @@ rows = [
                               "عشان التسوية بين الفروع تبقى واضحة."),
     ("السلفة المرحلة", "سلفة من شهر سابق لسه ما اتخصمتش: سجّلها بنوع «سلفة مرحلة» وهتتخصم من صافي الشهر الحالي."),
     ("تنبيهات", "صافي سالب، أو سلف عدّت نسبة التحذير من الأساسي (قابلة للتعديل في الإعدادات) — بتظهر في عمود التنبيه."),
-    ("شهر جديد", "انسخ الملف، امسح الخانات الصفرا بس (أيام العمل/المكافآت/الأوفرتايم وقيود السجل)، وابدأ من جديد. "
-                 "الصفوف الفاضية الجاهزة بتستوعب موظفين وقيود إضافية."),
+    ("شهر جديد", "غيّر «فترة المرتبات» في شيت «إعدادات» لشهر جديد (YYYY-MM)، عدّل أيام العمل/المكافآت/الأوفرتايم، "
+                 "وسجّل قيود الشهر بتاريخها — الكشف يحسب قيود الفترة المختارة فقط."),
+    ("v2 للاستخدام الفعلي (2026-12-27)", "حالة اعتماد لكل قيد (معتمدة/بانتظار الاعتماد/مرفوضة — المعتمدة فقط تُخصم)، "
+                 "نوع فرعي (غياب/تأخير/جزاء/سلفة طارئة)، وفترة مرتبات. في تطبيق الويب: بداية فارغة أو SAMPLE اختياري، "
+                 "استيراد Excel/CSV بمعاينة وأخطاء مرقمة، نسخة JSON احتياطية، دليل استخدام، قسائم جماعية وكشف موظف."),
+    ("بياناتك الفعلية", "امسح صفوف SAMPLE الصفرا وابدأ ببياناتك، أو استخدم تطبيق الويب من الرابط الحي. "
+                 "البيانات المحلية في المتصفح غير مضمونة الحفظ — نزّل نسخة JSON بانتظام."),
     ("المصمم", "أحمد عزت أحمد — محاسب (تقارير مالية وتسوية إيرادات وأنظمة Excel) — Cairo & Remote."),
 ]
 r = 3
@@ -175,12 +180,16 @@ put(ws, 3, 3, "الأساسي المتناسب = الأساسي × أيام ال
 put(ws, 4, 1, "نسبة تحذير السلف من المرتب الأساسي (%)", font=BOLD)
 put(ws, 4, 2, ADVANCE_WARN_PCT, fill=YELLOW, fmt='0.00', align=CENTER)
 put(ws, 4, 3, "لو سلف الموظف عدّت النسبة دي من أساسيه بيظهر تنبيه في كشف المرتبات.")
-note_row(ws, 6, 3, "دي افتراضات تشغيلية بتاعتك — غيّرها وهتتطبق على كل المعادلات فورًا.")
-note_row(ws, 7, 3, DISCLAIMER, font=Font(name="Calibri", size=11, bold=True, color="B3261E"))
+put(ws, 5, 1, "فترة المرتبات (YYYY-MM)", font=BOLD)
+put(ws, 5, 2, "2026-12", fill=YELLOW, align=CENTER)
+put(ws, 5, 3, "الكشف يحسب القيود المعتمدة في هذه الفترة فقط (الفترة تُشتق من تاريخ القيد).")
+note_row(ws, 7, 3, "دي افتراضات تشغيلية بتاعتك — غيّرها وهتتطبق على كل المعادلات فورًا.")
+note_row(ws, 8, 3, DISCLAIMER, font=Font(name="Calibri", size=11, bold=True, color="B3261E"))
 ws.freeze_panes = "A3"
 ws.sheet_properties.tabColor = GOLD
 STD = "إعدادات!$B$3"      # standard days
 WARN = "إعدادات!$B$4"     # advance warning %
+PERIOD = "إعدادات!$B$5"   # payroll period YYYY-MM
 
 # ------------------------------------------------------------------ موظفون
 ws = sheet(wb, "موظفون", [10, 22, 18, 18, 26, 16, 13, 14, 14])
@@ -201,10 +210,11 @@ note_row(ws, 3 + EMP_ROWS + 1, 9, "صفوف صفرا فاضية جاهزة لم�
 ws.sheet_properties.tabColor = PLUM
 
 # ------------------------------------------------------------- سلف وخصومات
-ws = sheet(wb, "سلف وخصومات", [13, 11, 22, 15, 15, 18, 18, 20, 34])
-title_row(ws, 1, 9, "سجل السلف والخصومات والسلف المرحلة — SAMPLE (الأصفر إدخال، الأزرق معادلة)")
-header_row(ws, 2, ["التاريخ", "كود الموظف", "اسم الموظف", "النوع", "القيمة",
-                   "فرع الصرف", "فرع الموظف", "علامة", "ملاحظة"])
+ws = sheet(wb, "سلف وخصومات", [13, 11, 22, 15, 18, 16, 15, 18, 18, 20, 12, 30])
+title_row(ws, 1, 12, "سجل السلف والخصومات والسلف المرحلة — SAMPLE (الأصفر إدخال، الأزرق معادلة)")
+header_row(ws, 2, ["التاريخ", "كود الموظف", "اسم الموظف", "النوع", "النوع الفرعي",
+                   "حالة الاعتماد", "القيمة", "فرع الصرف", "فرع الموظف", "علامة",
+                   "الفترة", "ملاحظة"])
 EMP_LAST = 2 + EMP_ROWS
 for i in range(LEDGER_ROWS):
     r = 3 + i
@@ -215,23 +225,28 @@ for i in range(LEDGER_ROWS):
     put(ws, r, 3, f'=IF($B{r}="","",IFERROR(INDEX(موظفون!$B$3:$B${EMP_LAST},'
                    f'MATCH($B{r},موظفون!$A$3:$A${EMP_LAST},0)),"كود غير موجود"))', fill=BLUE)
     put(ws, r, 4, typ or None, fill=YELLOW, align=CENTER)
-    put(ws, r, 5, amount if amount != "" else None, fill=YELLOW, fmt=MONEY)
-    put(ws, r, 6, taken or None, fill=YELLOW)
-    put(ws, r, 7, f'=IF($B{r}="","",IFERROR(INDEX(موظفون!$C$3:$C${EMP_LAST},'
+    put(ws, r, 5, None, fill=YELLOW, align=CENTER)          # subtype
+    put(ws, r, 6, "معتمدة" if code else None, fill=YELLOW, align=CENTER)  # status
+    put(ws, r, 7, amount if amount != "" else None, fill=YELLOW, fmt=MONEY)
+    put(ws, r, 8, taken or None, fill=YELLOW)
+    put(ws, r, 9, f'=IF($B{r}="","",IFERROR(INDEX(موظفون!$C$3:$C${EMP_LAST},'
                    f'MATCH($B{r},موظفون!$A$3:$A${EMP_LAST},0)),""))', fill=BLUE)
-    put(ws, r, 8, f'=IF($B{r}="","",IF($F{r}<>$G{r},"⚠ عابرة للفروع",'
+    put(ws, r, 10, f'=IF($B{r}="","",IF($H{r}<>$I{r},"⚠ عابرة للفروع",'
                    f'IF($D{r}="سلفة مرحلة","سلفة مرحلة","—")))', fill=BLUE, align=CENTER)
-    put(ws, r, 9, note or None, fill=YELLOW)
+    put(ws, r, 11, f'=IF($A{r}="","",LEFT($A{r},7))', fill=BLUE, align=CENTER)
+    put(ws, r, 12, note or None, fill=YELLOW)
 LED_LAST = 2 + LEDGER_ROWS
 tr = LED_LAST + 1
-put(ws, tr, 4, "إجمالي السجل", fill=TOTAL_FILL, font=BOLD, align=CENTER)
-put(ws, tr, 5, f"=SUM(E3:E{LED_LAST})", fill=BLUE, fmt=MONEY, font=BOLD)
-put(ws, tr, 8, f'=COUNTIF(H3:H{LED_LAST},"⚠ عابرة للفروع")&" قيد عابر للفروع"',
+put(ws, tr, 4, "إجمالي المعتمد في الفترة", fill=TOTAL_FILL, font=BOLD, align=CENTER)
+put(ws, tr, 7, f'=SUMIFS(G3:G{LED_LAST},F3:F{LED_LAST},"معتمدة",K3:K{LED_LAST},{PERIOD})',
+    fill=BLUE, fmt=MONEY, font=BOLD)
+put(ws, tr, 10, f'=COUNTIFS(J3:J{LED_LAST},"⚠ عابرة للفروع",F3:F{LED_LAST},"معتمدة",'
+                f'K3:K{LED_LAST},{PERIOD})&" قيد عابر للفروع"',
     fill=BLUE, font=BOLD, align=CENTER)
-ws.auto_filter.ref = f"A2:I{LED_LAST}"
+ws.auto_filter.ref = f"A2:L{LED_LAST}"
 ws.freeze_panes = "A3"
 ws.print_title_rows = "1:2"
-note_row(ws, tr + 2, 9, "النوع: سلفة / خصم / سلفة مرحلة (من شهر سابق). لو فرع الصرف غير فرع الموظف "
+note_row(ws, tr + 2, 12, "النوع: سلفة / خصم / سلفة مرحلة. الحالة: معتمدة تُخصم، بانتظار الاعتماد/مرفوضة لا تُخصم. لو فرع الصرف غير فرع الموظف "
                         "القيد بيتعلّم «عابرة للفروع» للتسوية بين الفروع.")
 ws.sheet_properties.tabColor = BURGUNDY
 
@@ -257,8 +272,9 @@ for i in range(EMP_ROWS):
     put(ws, r, 10, f'={guard}ROUND($G{r}+$H{r}+$I{r},2))', fill=BLUE, fmt=MONEY)
     for col, typ in ((11, "سلفة"), (12, "خصم"), (13, "سلفة مرحلة")):
         put(ws, r, col,
-            f'={guard}SUMIFS({LED}!$E$3:$E${LED_LAST},{LED}!$B$3:$B${LED_LAST},$A{r},'
-            f'{LED}!$D$3:$D${LED_LAST},"{typ}"))', fill=BLUE, fmt=MONEY)
+            f'={guard}SUMIFS({LED}!$G$3:$G${LED_LAST},{LED}!$B$3:$B${LED_LAST},$A{r},'
+            f'{LED}!$D$3:$D${LED_LAST},"{typ}",{LED}!$F$3:$F${LED_LAST},"معتمدة",'
+            f'{LED}!$K$3:$K${LED_LAST},{PERIOD}))', fill=BLUE, fmt=MONEY)
     put(ws, r, 14, f'={guard}ROUND($K{r}+$L{r}+$M{r},2))', fill=BLUE, fmt=MONEY)
     put(ws, r, 15, f'={guard}ROUND($J{r}-$N{r},2))', fill=BLUE, fmt=MONEY, font=BOLD)
     put(ws, r, 16,
@@ -343,11 +359,13 @@ checks = [
     ("مجموع صافي الأقسام − إجمالي صافي الكشف = صفر",
      f"='ملخص فروع'!H{dept_total_row}-{PAY}!O{T}"),
     ("مجموع سجل السلف والخصومات − استقطاعات الكشف = صفر",
-     f"={LED}!E{LED_LAST + 1}-{PAY}!N{T}"),
+     f"={LED}!G{LED_LAST + 1}-{PAY}!N{T}"),
     ("سلف السجل − سلف الكشف = صفر",
-     f'=SUMIF({LED}!D3:D{LED_LAST},"سلفة",{LED}!E3:E{LED_LAST})-{PAY}!K{T}'),
+     f'=SUMIFS({LED}!G3:G{LED_LAST},{LED}!D3:D{LED_LAST},"سلفة",'
+     f'{LED}!F3:F{LED_LAST},"معتمدة",{LED}!K3:K{LED_LAST},{PERIOD})-{PAY}!K{T}'),
     ("السلف المرحلة في السجل − المرحلة في الكشف = صفر",
-     f'=SUMIF({LED}!D3:D{LED_LAST},"سلفة مرحلة",{LED}!E3:E{LED_LAST})-{PAY}!M{T}'),
+     f'=SUMIFS({LED}!G3:G{LED_LAST},{LED}!D3:D{LED_LAST},"سلفة مرحلة",'
+     f'{LED}!F3:F{LED_LAST},"معتمدة",{LED}!K3:K{LED_LAST},{PERIOD})-{PAY}!M{T}'),
     ("عدد موظفين الفروع − عدد موظفين الكشف = صفر",
      f"='ملخص فروع'!B{branch_total_row}-SUMPRODUCT(--({PAY}!A3:A{PAY_LAST}<>\"\"))"),
 ]
@@ -368,7 +386,7 @@ ws.freeze_panes = "A3"
 ws.sheet_properties.tabColor = "2E7D5B"
 
 wb.properties.creator = "Ahmed Ezzat Ahmed"
-wb.properties.title = "PayrollDesk — Payroll, Advances & Deductions Control (SAMPLE)"
+wb.properties.title = "PayrollDesk v2 — Payroll, Advances & Deductions Control"
 wb.properties.description = ("Fictional SAMPLE payroll/advances workbook. Editable assumptions; "
                              "does not calculate statutory taxes or social insurance.")
 wb.active = wb["شرح"]

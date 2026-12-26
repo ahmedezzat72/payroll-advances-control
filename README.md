@@ -9,8 +9,8 @@
 قابل للمراجعة، والسلفة اللي الموظف خدها من فرع تاني غير فرعه بتتعلّم لوحدها،
 والفحوصات الصفرية بتقولك قبل الصرف إن الكشف متوازن… أو إن فيه حاجة غلط.
 
-[![Live demo](https://img.shields.io/badge/Live_Demo-PLACEHOLDER_(not_yet_published)-7a1f3d)](#)
-**رابط العرض الحي (PLACEHOLDER — لسه ما اتنشرش):**
+[![Live demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-7a1f3d)](https://ahmedezzat72.github.io/payroll-advances-control/)
+**رابط العرض الحي:**
 https://ahmedezzat72.github.io/payroll-advances-control/
 
 ---

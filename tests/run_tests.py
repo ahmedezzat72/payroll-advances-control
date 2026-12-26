@@ -56,9 +56,9 @@ check("html: no forbidden claims",
 check("html: localStorage + CSV + print + payslip hooks",
       all(k in html for k in ["localStorage", "btn-export-data", "file-import",
                               "printing-payslip", "@media print"]))
-check("readme: placeholder demo marked unpublished",
+check("readme: live demo link published",
       "https://ahmedezzat72.github.io/payroll-advances-control/" in readme
-      and "PLACEHOLDER" in readme)
+      and "PLACEHOLDER" not in readme)
 check("readme: portfolio + github links",
       "https://ahmedezzat72.github.io/" in readme
       and "https://github.com/ahmedezzat72" in readme)

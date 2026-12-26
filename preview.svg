@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="PayrollDesk SAMPLE preview illustration">
+<defs><linearGradient id="hero" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#3d1230"/><stop offset=".55" stop-color="#571c42"/><stop offset="1" stop-color="#7a1f3d"/></linearGradient>
+<linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#9b2c4f"/><stop offset="1" stop-color="#c9a45c"/></linearGradient></defs>
+<style>.t{font:800 44px 'Segoe UI',Tahoma,sans-serif;fill:#faf5ec} .sub{font:400 21px 'Segoe UI',Tahoma,sans-serif;fill:#f0e2d2}
+.klab{font:700 16px 'Segoe UI',Tahoma,sans-serif;fill:#7a6872} .kval{font:800 27px 'Segoe UI',Tahoma,sans-serif;fill:#3d1230}
+.lbl{font:700 19px 'Segoe UI',Tahoma,sans-serif;fill:#571c42} .val{font:800 19px 'Segoe UI',Tahoma,sans-serif;fill:#7a1f3d}
+.h3{font:800 23px 'Segoe UI',Tahoma,sans-serif;fill:#3d1230} .foot{font:400 16px 'Segoe UI',Tahoma,sans-serif;fill:#7a6872}</style>
+<rect width="1200" height="630" fill="#faf5ec"/>
+<rect width="1200" height="150" fill="url(#hero)"/><rect y="150" width="1200" height="5" fill="#c9a45c"/>
+<text x="1130" y="66" class="t" text-anchor="end">PayrollDesk — المرتبات والسلف والخصومات</text>
+<text x="1130" y="108" class="sub" text-anchor="end">سلف عابرة للفروع · سلف مرحلة · قسيمة مرتب · فحوصات صفرية — 12 موظف SAMPLE · 3 فروع</text>
+<rect x="70" y="180" width="250" height="96" rx="16" fill="#fffdf8" stroke="#e3d5c3"/><rect x="70" y="180" width="250" height="6" rx="3" fill="#c9a45c"/><text x="295" y="216" class="klab" text-anchor="end">إجمالي قبل الاستقطاعات</text><text x="295" y="256" class="kval" text-anchor="end">132,670.00</text><rect x="340" y="180" width="250" height="96" rx="16" fill="#fffdf8" stroke="#e3d5c3"/><rect x="340" y="180" width="250" height="6" rx="3" fill="#c9a45c"/><text x="565" y="216" class="klab" text-anchor="end">سلف + خصومات + مرحلة</text><text x="565" y="256" class="kval" text-anchor="end">41,800.00</text><rect x="610" y="180" width="250" height="96" rx="16" fill="#fffdf8" stroke="#e3d5c3"/><rect x="610" y="180" width="250" height="6" rx="3" fill="#c9a45c"/><text x="835" y="216" class="klab" text-anchor="end">صافي المستحق</text><text x="835" y="256" class="kval" text-anchor="end">90,870.00</text><rect x="880" y="180" width="250" height="96" rx="16" fill="#fffdf8" stroke="#e3d5c3"/><rect x="880" y="180" width="250" height="6" rx="3" fill="#c9a45c"/><text x="1105" y="216" class="klab" text-anchor="end">سلف عابرة للفروع</text><text x="1105" y="256" class="kval" text-anchor="end">7,500.00 · 3 قيود</text>
+<text x="1130" y="312" class="h3" text-anchor="end">صافي المرتبات حسب الفرع (جنيه SAMPLE)</text>
+<text x="1130" y="354" class="lbl" text-anchor="end">الفرع الرئيسي</text><rect x="620" y="330" width="430" height="30" rx="15" fill="#f3ead9"/><rect x="620" y="330" width="430" height="30" rx="15" fill="url(#bar)"/><text x="600" y="354" class="val" text-anchor="end">34,916.67</text><text x="1130" y="418" class="lbl" text-anchor="end">فرع الشمال</text><rect x="620" y="394" width="430" height="30" rx="15" fill="#f3ead9"/><rect x="730" y="394" width="320" height="30" rx="15" fill="url(#bar)"/><text x="600" y="418" class="val" text-anchor="end">25,950.00</text><text x="1130" y="482" class="lbl" text-anchor="end">فرع الجنوب</text><rect x="620" y="458" width="430" height="30" rx="15" fill="#f3ead9"/><rect x="681" y="458" width="369" height="30" rx="15" fill="url(#bar)"/><text x="600" y="482" class="val" text-anchor="end">30,003.33</text>
+<text x="1130" y="560" class="foot" text-anchor="end">رسم توضيحي من أرقام SAMPLE — ليس لقطة شاشة · لا يحسب ضرائب أو تأمينات اجتماعية · تصميم: أحمد عزت أحمد</text>
+<text x="600" y="420" font-size="150" font-weight="800" letter-spacing="10" fill="rgba(122,31,61,.08)" text-anchor="middle" transform="rotate(-12 600 420)">SAMPLE</text>
+</svg>

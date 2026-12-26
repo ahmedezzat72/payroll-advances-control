@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3d1230">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>PayrollDesk — التحكم في المرتبات والسلف والخصومات | SAMPLE</title>
+<meta name="description" content="نظام تجريبي SAMPLE للتحكم في المرتبات والسلف والخصومات والسلف المرحلة والعابرة للفروع — تصميم محاسب، بيانات خيالية بالكامل.">
+<style>
+:root{
+  --plum:#3d1230; --plum-2:#571c42; --burgundy:#7a1f3d; --burgundy-2:#9b2c4f;
+  --gold:#c9a45c; --gold-soft:#e6cf9a; --ivory:#faf5ec; --ivory-2:#f3ead9;
+  --ink:#2b1a24; --muted:#7a6872; --line:#e3d5c3; --card:#fffdf8;
+  --ok:#2e7d5b; --warn:#b97a16; --bad:#b3261e; --radius:16px;
+  --shadow:0 10px 30px rgba(61,18,48,.12);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:
+  radial-gradient(1100px 480px at 85% -10%,rgba(201,164,92,.28),transparent 60%),
+  radial-gradient(900px 500px at 0% 0%,rgba(122,31,61,.16),transparent 55%),var(--ivory);
+  color:var(--ink);line-height:1.6}
+a{color:var(--burgundy)}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px 56px}
+/* ===== Header ===== */
+header.hero{background:linear-gradient(135deg,var(--plum) 0%,var(--plum-2) 45%,var(--burgundy) 100%);
+  color:var(--ivory);border-bottom:4px solid var(--gold);position:relative;overflow:hidden}
+header.hero::after{content:"SAMPLE";position:absolute;inset-inline-end:-18px;bottom:-26px;
+  font-size:118px;font-weight:800;letter-spacing:6px;color:rgba(230,207,154,.10);pointer-events:none}
+.hero-in{max-width:1240px;margin:0 auto;padding:34px 18px 26px;position:relative;z-index:1}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(230,207,154,.55);
+  color:var(--gold-soft);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:600}
+h1{margin:14px 0 6px;font-size:clamp(28px,4.6vw,44px);line-height:1.25;font-weight:800}
+h1 .gold{color:var(--gold-soft)}
+.lede{margin:0;max-width:820px;color:#f0e2d2;font-size:clamp(15px,2vw,18px)}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.chip{background:rgba(250,245,236,.10);border:1px solid rgba(230,207,154,.4);border-radius:12px;
+  padding:7px 14px;font-size:14px}
+.chip b{color:var(--gold-soft)}
+.sample-banner{background:#fff3d6;border-bottom:1px solid var(--gold);color:#6b4e10;
+  text-align:center;padding:9px 16px;font-weight:700;font-size:14.5px}
+/* ===== Toolbar / filters ===== */
+.toolbar{position:sticky;top:0;z-index:20;background:rgba(250,245,236,.94);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line)}
+.toolbar-in{max-width:1240px;margin:0 auto;padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.field{display:flex;flex-direction:column;gap:3px;min-width:150px;flex:1 1 150px}
+.field label{font-size:13px;font-weight:700;color:var(--plum-2)}
+.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:10px;
+  padding:9px 12px;background:#fff;color:var(--ink);width:100%}
+.toolbar .spacer{flex:2 1 60px}
+.btn{border:1px solid var(--plum-2);background:var(--plum-2);color:var(--ivory);border-radius:10px;
+  padding:9px 16px;cursor:pointer;font-weight:700;transition:transform .08s,background .15s;white-space:nowrap}
+.btn:hover{background:var(--burgundy)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:#fff;color:var(--plum-2);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--gold);background:var(--ivory-2)}
+.btn.gold{background:linear-gradient(135deg,var(--gold),#b18f45);border-color:#a37f3a;color:#2b1d05}
+.btn.small{padding:5px 11px;font-size:13.5px;border-radius:8px}
+.btn.danger{background:#fff;color:var(--bad);border-color:#e5b6b3}
+.btn.danger:hover{background:#fdeceb}
+/* ===== Tabs ===== */
+nav.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 16px}
+nav.tabs button{border:1px solid var(--line);background:var(--card);color:var(--plum-2);
+  border-radius:999px;padding:9px 18px;cursor:pointer;font-weight:700;font-size:15px}
+nav.tabs button:hover{border-color:var(--gold)}
+nav.tabs button[aria-selected="true"]{background:linear-gradient(135deg,var(--plum-2),var(--burgundy));
+  color:var(--ivory);border-color:var(--gold);box-shadow:var(--shadow)}
+section.panel{display:none}
+section.panel.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+h2{font-size:24px;margin:6px 0 4px;color:var(--plum)}
+.sub{color:var(--muted);margin:0 0 16px;max-width:900px}
+/* ===== Cards / KPI ===== */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);
+  border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.kpi .label{font-size:13.5px;font-weight:700;color:var(--muted)}
+.kpi .value{font-size:clamp(22px,3vw,30px);font-weight:800;color:var(--plum);line-height:1.3;word-break:break-word}
+.kpi .hint{font-size:13px;color:var(--muted)}
+.kpi.bad{border-top-color:var(--bad)} .kpi.bad .value{color:var(--bad)}
+.kpi.warn{border-top-color:var(--warn)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 12px;color:var(--plum);font-size:18px}
+/* ===== Bars (pure CSS charts) ===== */
+.bar-row{display:grid;grid-template-columns:minmax(96px,150px) 1fr minmax(84px,auto);gap:10px;
+  align-items:center;margin:9px 0;font-size:14px}
+.bar-track{background:var(--ivory-2);border-radius:999px;height:18px;overflow:hidden;border:1px solid var(--line)}
+.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--burgundy-2));
+  min-width:2px;transition:width .4s ease}
+.bar-fill.plum{background:linear-gradient(90deg,var(--plum-2),var(--burgundy))}
+.bar-fill.gold{background:linear-gradient(90deg,#b18f45,var(--gold-soft))}
+.bar-val{font-weight:700;text-align:end;white-space:nowrap}
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--card);box-shadow:var(--shadow);margin:14px 0}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14.5px}
+caption{text-align:start;font-weight:800;color:var(--plum);padding:14px 16px 4px;font-size:16px}
+th,td{padding:10px 12px;border-bottom:1px solid #efe3d0;text-align:start;vertical-align:top}
+thead th{background:linear-gradient(180deg,var(--plum-2),var(--plum));color:var(--ivory);
+  font-weight:700;white-space:nowrap}
+tbody tr:hover{background:#fbf3e2}
+tfoot td{font-weight:800;background:var(--ivory-2);color:var(--plum)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.neg{color:var(--bad);font-weight:800}
+.badge{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.badge.advance{background:#f6e3ec;color:var(--burgundy);border:1px solid #e3b7cb}
+.badge.deduction{background:#fdeceb;color:var(--bad);border:1px solid #f0c4c1}
+.badge.carried{background:#fff3d6;color:#7a5a10;border:1px solid var(--gold-soft)}
+.badge.cross{background:var(--plum);color:var(--gold-soft)}
+.badge.ok{background:#e6f4ec;color:var(--ok);border:1px solid #bfe0cf}
+.badge.alert{background:#fdeceb;color:var(--bad);border:1px solid #f0c4c1}
+.badge.warnb{background:#fff3d6;color:#7a5a10;border:1px solid var(--gold-soft)}
+/* ===== Forms ===== */
+form.crud{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;box-shadow:var(--shadow);margin:14px 0}
+form.crud h3{margin:0 0 12px;color:var(--plum)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.form-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+/* ===== Alerts / checks ===== */
+.alert-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.alert-list li{border-radius:12px;padding:12px 16px;border:1px solid var(--line);background:#fff}
+.alert-list li.bad{border-inline-start:6px solid var(--bad);background:#fff7f6}
+.alert-list li.warn{border-inline-start:6px solid var(--warn);background:#fffaf0}
+.alert-list li.ok{border-inline-start:6px solid var(--ok);background:#f4fbf7}
+.check-diff{font-weight:800}
+.check-diff.zero{color:var(--ok)} .check-diff.nonzero{color:var(--bad)}
+/* ===== Payslip ===== */
+.payslip{background:#fff;border:2px solid var(--plum-2);border-radius:18px;padding:26px;
+  max-width:760px;margin:16px auto;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.payslip::before{content:"SAMPLE";position:absolute;inset:0;display:flex;align-items:center;
+  justify-content:center;font-size:110px;font-weight:800;letter-spacing:8px;
+  color:rgba(122,31,61,.07);transform:rotate(-14deg);pointer-events:none}
+.payslip-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
+  border-bottom:3px double var(--gold);padding-bottom:12px;margin-bottom:14px;position:relative}
+.payslip-head h3{margin:0;color:var(--plum);font-size:22px}
+.payslip table{min-width:0}
+.payslip .net-box{background:linear-gradient(135deg,var(--plum),var(--burgundy));color:var(--ivory);
+  border-radius:14px;padding:16px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;
+  gap:8px;align-items:center;margin-top:16px;position:relative}
+.payslip .net-box .amount{font-size:28px;font-weight:800;color:var(--gold-soft)}
+.note{background:var(--ivory-2);border:1px dashed var(--gold);border-radius:12px;
+  padding:12px 16px;font-size:14px;color:#5c4630;margin:14px 0}
+.disclaimer{background:#fff7f6;border:1px solid #f0c4c1;border-inline-start:6px solid var(--bad);
+  border-radius:12px;padding:14px 18px;margin:18px 0;font-size:14.5px}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:18px;color:var(--muted);font-size:14px}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+.actions-cell{white-space:nowrap}
+@media (max-width:640px){
+  .bar-row{grid-template-columns:minmax(80px,110px) 1fr minmax(70px,auto);font-size:13px}
+  .payslip{padding:16px}
+  .toolbar{position:static}
+}
+/* ===== Print ===== */
+@media print{
+  body{background:#fff}
+  header.hero,.sample-banner,.toolbar,nav.tabs,.no-print,footer .no-print{display:none!important}
+  section.panel{display:none!important}
+  section.panel.active{display:block!important}
+  body.printing-payslip section.panel{display:none!important}
+  body.printing-payslip #panel-payslip{display:block!important}
+  .card,.kpi,.table-wrap,form.crud{box-shadow:none}
+  form.crud,.form-actions{display:none!important}
+  .payslip{box-shadow:none;max-width:100%}
+  table{min-width:0;font-size:12.5px}
+}
+
+/* Responsive QA 2026-12-26: phone / tablet / iPad / laptop / desktop */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:clip}
+body{min-height:100vh;min-height:100dvh;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+*,*::before,*::after{box-sizing:border-box}
+img,svg,video,canvas{max-width:100%;height:auto}
+svg{display:block}
+.wrap,.hero-in,.toolbar-in{width:100%;max-width:min(1280px,100%);margin-inline:auto}
+.wrap{padding-inline:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
+h1{font-size:clamp(1.55rem,4.5vw,2.7rem);line-height:1.25;overflow-wrap:break-word}
+h2,h3,p,li,label,td,th,.kpi,.card,.panel,.box{overflow-wrap:break-word}
+.kpis,.charts,.grid,.grid2,.fields,.costs,.insights,.filters{min-width:0}
+.kpis>* ,.charts>* ,.grid>* ,.grid2>* ,.fields>* ,.costs>* ,.insights>* ,.filters>*{min-width:0}
+.kpi .value,.kpi .v,.kpi .amount,.amount{font-size:clamp(1.15rem,3.2vw,1.8rem);overflow-wrap:anywhere}
+button,a,input,select,textarea,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,.btn,a.btn,.tabs button{min-height:44px}
+button,.btn{white-space:normal;line-height:1.35}
+input,select,textarea{max-width:100%;min-height:44px}
+nav.tabs,.tabs{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+nav.tabs>* ,.tabs>*{flex:0 0 auto}
+.toolbar,.filters,.actions,.form-actions{max-width:100%}
+.toolbar>* ,.filters>* ,.actions>* ,.form-actions>*{min-width:0}
+.table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable}
+table{max-width:none}
+th,td{overflow-wrap:break-word}
+.bar-row,.alloc-row{min-width:0}
+.bar-row>* ,.alloc-row>*{min-width:0}
+.payslip{max-width:100%}
+@media (pointer:coarse),(max-width:900px){input,select,textarea{font-size:max(16px,1rem)!important}button,.btn,.tabs button{min-height:44px}}
+@media (max-width:1024px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}}
+@media (max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}.charts,.insights{grid-template-columns:1fr!important}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fields,.costs{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{display:flex;flex-wrap:wrap}.toolbar>*{flex:1 1 180px}.toolbar button,.toolbar .btn{flex:0 1 auto}}
+@media (max-width:640px){.wrap{padding-inline:max(10px,env(safe-area-inset-left),env(safe-area-inset-right))}.hero-in,.toolbar-in{padding-inline:max(14px,env(safe-area-inset-left),env(safe-area-inset-right))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}.grid,.grid2,.fields,.costs,.filters{grid-template-columns:1fr!important}.grid .wide{grid-column:span 1!important}.toolbar>* ,.filters>* ,.actions>* ,.form-actions>*{flex:1 1 100%}.toolbar button,.toolbar .btn,.actions button,.actions .btn,.form-actions button{flex:1 1 calc(50% - 6px)}nav.tabs,.tabs{flex-wrap:nowrap!important;position:sticky;top:env(safe-area-inset-top);z-index:20}.bar-row{grid-template-columns:minmax(72px,1fr) minmax(60px,1.2fr) minmax(64px,auto)!important;gap:7px}.alloc-row{grid-template-columns:minmax(0,1fr) auto!important}.alloc-track{grid-column:1/-1}.doc{flex-wrap:wrap}.doc select{width:100%!important}header.hero,section.panel,.panel,.card{max-width:100%}}
+@media (max-width:390px){.kpis{grid-template-columns:1fr!important}.toolbar button,.toolbar .btn,.actions button,.actions .btn,.form-actions button{flex-basis:100%}h1{font-size:clamp(1.35rem,8vw,1.8rem)}.bar-row{grid-template-columns:minmax(64px,1fr) minmax(48px,1fr) minmax(58px,auto)!important;font-size:.82rem}}
+@media (orientation:landscape) and (max-height:500px){nav.tabs,.tabs{position:static}header.hero{padding-block:18px}}
+@media print{@page{size:A4 landscape;margin:10mm}html,body{overflow:visible!important}.wrap,.hero-in{max-width:none!important;padding-inline:0!important}.table-wrap{overflow:visible!important}table{min-width:0!important;width:100%!important;font-size:9.5pt}th,td{padding:4px!important}nav.tabs,.tabs,.toolbar,.filters,.actions,.form-actions,.no-print{display:none!important}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}.card,.panel,.kpi,.box{break-inside:avoid;box-shadow:none!important}}
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <span class="eyebrow">نظام محاسبي تجريبي — SAMPLE بالكامل</span>
+    <h1>PayrollDesk <span class="gold">— التحكم في المرتبات والسلف والخصومات</span></h1>
+    <p class="lede">كشف مرتبات شهري واضح من أول يوم عمل لحد الصافي: مرتب أساسي متناسب مع أيام العمل،
+      مكافآت وأوفرتايم، وسجل سلف وخصومات وسلف مرحلة — بما فيها السلفة اللي الموظف خدها من فرع تاني غير فرعه —
+      مع فحوصات صفرية وتنبيهات قبل ما الصرف يطلع غلط.</p>
+    <div class="hero-meta">
+      <span class="chip">تصميم: <b>أحمد عزت أحمد</b> — محاسب</span>
+      <span class="chip">Cairo &amp; Remote</span>
+      <span class="chip">البيانات: <b>SAMPLE خيالية</b></span>
+      <span class="chip">يعمل بدون إنترنت — ملف واحد</span>
+    </div>
+  </div>
+</header>
+<div class="sample-banner">⚠ SAMPLE — كل الأسماء والمرتبات والسلف بيانات خيالية للعرض والتعلم فقط، وليست بيانات شركة حقيقية.</div>
+
+<div class="toolbar no-print" role="region" aria-label="عوامل التصفية">
+  <div class="toolbar-in">
+    <div class="field"><label for="f-branch">الفرع</label>
+      <select id="f-branch"><option value="">كل الفروع</option></select></div>
+    <div class="field"><label for="f-dept">القسم</label>
+      <select id="f-dept"><option value="">كل الأقسام</option></select></div>
+    <div class="field"><label for="f-search">بحث بالاسم أو الكود أو الوظيفة</label>
+      <input id="f-search" type="search" placeholder="اكتب للبحث…"></div>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="btn-export-data" type="button">تصدير البيانات CSV</button>
+    <button class="btn ghost" id="btn-export-payroll" type="button">تصدير كشف المرتبات CSV</button>
+    <label class="btn ghost" for="file-import" style="cursor:pointer">استيراد CSV</label>
+    <input id="file-import" type="file" accept=".csv,text/csv" hidden>
+    <button class="btn gold" id="btn-print" type="button">طباعة</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <nav class="tabs no-print" role="tablist" aria-label="أقسام النظام">
+    <button role="tab" aria-selected="true" data-tab="dashboard" id="tab-dashboard">لوحة القيادة</button>
+    <button role="tab" aria-selected="false" data-tab="employees" id="tab-employees">الموظفون والفروع</button>
+    <button role="tab" aria-selected="false" data-tab="attendance" id="tab-attendance">الحضور وأيام العمل</button>
+    <button role="tab" aria-selected="false" data-tab="salary" id="tab-salary">المرتب والمكافآت</button>
+    <button role="tab" aria-selected="false" data-tab="ledger" id="tab-ledger">سجل السلف والخصومات</button>
+    <button role="tab" aria-selected="false" data-tab="netpay" id="tab-netpay">صافي المرتبات</button>
+    <button role="tab" aria-selected="false" data-tab="payslip" id="tab-payslip">قسيمة المرتب</button>
+    <button role="tab" aria-selected="false" data-tab="summary" id="tab-summary">ملخص الفروع والأقسام</button>
+    <button role="tab" aria-selected="false" data-tab="checks" id="tab-checks">الفحوصات والتنبيهات</button>
+    <button role="tab" aria-selected="false" data-tab="settings" id="tab-settings">الإعدادات والافتراضات</button>
+  </nav>
+
+  <!-- ===== Dashboard ===== -->
+  <section class="panel active" id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard">
+    <h2>لوحة القيادة</h2>
+    <p class="sub">أرقام الشهر الحالي حسب عوامل التصفية المختارة فوق — الفلاتر بتحدّث البطاقات والرسوم والجداول مع بعض.</p>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="card"><h3>صافي المرتبات حسب الفرع</h3><div id="chart-branch" role="img" aria-label="رسم أعمدة لصافي المرتبات حسب الفرع"></div></div>
+      <div class="card"><h3>تفصيل الاستقطاعات</h3><div id="chart-deductions" role="img" aria-label="رسم أعمدة لتفصيل السلف والخصومات والسلف المرحلة"></div></div>
+      <div class="card"><h3>تكلفة الأقسام (إجمالي قبل الاستقطاعات)</h3><div id="chart-dept" role="img" aria-label="رسم أعمدة لتكلفة كل قسم"></div></div>
+      <div class="card"><h3>يحتاج انتباهك</h3><ul class="alert-list" id="dash-alerts"></ul></div>
+    </div>
+    <div class="note">طريقة الحساب: الأساسي المتناسب = الأساسي × أيام العمل ÷ الأيام القياسية —
+      الإجمالي = المتناسب + مكافأة + أوفرتايم — الاستقطاعات = سلف + خصومات + سلف مرحلة —
+      الصافي = الإجمالي − الاستقطاعات. الافتراضات قابلة للتعديل من تبويب الإعدادات.</div>
+  </section>
+
+  <!-- ===== Employees ===== -->
+  <section class="panel" id="panel-employees" role="tabpanel" aria-labelledby="tab-employees">
+    <h2>الموظفون والفروع</h2>
+    <p class="sub">سجل الموظفين (أسماء خيالية SAMPLE). أضف أو عدّل أو احذف — أي تغيير ينعكس فورًا على كشف المرتبات والملخصات.</p>
+    <form class="crud" id="emp-form">
+      <h3 id="emp-form-title">إضافة موظف</h3>
+      <input type="hidden" id="emp-id">
+      <div class="form-grid">
+        <div class="field"><label for="emp-code">الكود</label><input id="emp-code" required placeholder="E13"></div>
+        <div class="field"><label for="emp-name">الاسم (خيالي SAMPLE)</label><input id="emp-name" required></div>
+        <div class="field"><label for="emp-branch">الفرع</label><input id="emp-branch" required list="branch-list"></div>
+        <div class="field"><label for="emp-dept">القسم</label><input id="emp-dept" required list="dept-list"></div>
+        <div class="field"><label for="emp-job">الوظيفة</label><input id="emp-job"></div>
+        <div class="field"><label for="emp-base">المرتب الأساسي الشهري (جنيه SAMPLE)</label><input id="emp-base" type="number" min="0" step="any" required></div>
+        <div class="field"><label for="emp-days">أيام العمل هذا الشهر</label><input id="emp-days" type="number" min="0" step="any" required></div>
+        <div class="field"><label for="emp-bonus">مكافأة</label><input id="emp-bonus" type="number" min="0" step="any" value="0"></div>
+        <div class="field"><label for="emp-overtime">أوفرتايم</label><input id="emp-overtime" type="number" min="0" step="any" value="0"></div>
+      </div>
+      <datalist id="branch-list"></datalist><datalist id="dept-list"></datalist>
+      <div class="form-actions">
+        <button class="btn" type="submit" id="emp-submit">حفظ الموظف</button>
+        <button class="btn ghost" type="button" id="emp-cancel" hidden>إلغاء التعديل</button>
+      </div>
+    </form>
+    <div class="table-wrap"><table id="emp-table">
+      <caption>الموظفون حسب التصفية الحالية — SAMPLE</caption>
+      <thead><tr><th>الكود</th><th>الاسم</th><th>الفرع</th><th>القسم</th><th>الوظيفة</th>
+      <th>الأساسي</th><th>أيام العمل</th><th>الصافي</th><th class="no-print">إجراءات</th></tr></thead>
+      <tbody></tbody></table></div>
+  </section>
+
+  <!-- ===== Attendance ===== -->
+  <section class="panel" id="panel-attendance" role="tabpanel" aria-labelledby="tab-attendance">
+    <h2>الحضور وأيام العمل</h2>
+    <p class="sub">أيام العمل الفعلية لكل موظف مقابل الأيام القياسية في الإعدادات — الأساسي بيتناسب تلقائيًا.
+      عدّل الرقم في الخانة وسيتحدث الكشف كله.</p>
+    <div class="table-wrap"><table id="att-table">
+      <caption>أيام العمل والأساسي المتناسب — SAMPLE</caption>
+      <thead><tr><th>الكود</th><th>الاسم</th><th>الفرع</th><th>أيام العمل</th>
+      <th>الأيام القياسية</th><th>نسبة الحضور</th><th>الأساسي</th><th>الأساسي المتناسب</th></tr></thead>
+      <tbody></tbody></table></div>
+  </section>
+
+  <!-- ===== Salary ===== -->
+  <section class="panel" id="panel-salary" role="tabpanel" aria-labelledby="tab-salary">
+    <h2>المرتب والمكافآت والأوفرتايم</h2>
+    <p class="sub">الأساسي والمكافأة والأوفرتايم لكل موظف — كلها قيم SAMPLE قابلة للتعديل مباشرة في الجدول.</p>
+    <div class="table-wrap"><table id="sal-table">
+      <caption>مكونات الإجمالي قبل الاستقطاعات — SAMPLE</caption>
+      <thead><tr><th>الكود</th><th>الاسم</th><th>الأساسي المتناسب</th><th>مكافأة</th>
+      <th>أوفرتايم</th><th>الإجمالي (Gross)</th></tr></thead>
+      <tbody></tbody><tfoot></tfoot></table></div>
+  </section>
+
+  <!-- ===== Ledger ===== -->
+  <section class="panel" id="panel-ledger" role="tabpanel" aria-labelledby="tab-ledger">
+    <h2>سجل السلف والخصومات</h2>
+    <p class="sub">كل سلفة وخصم وسلفة مرحلة بسطر مستقل قابل للمراجعة. لو السلفة اتاخدت من فرع غير فرع الموظف
+      بتتعلّم <span class="badge cross">عابرة للفروع</span> عشان التسوية بين الفروع ما تضيعش،
+      والسلفة المرحلة من شهر سابق نوعها <span class="badge carried">سلفة مرحلة</span>.</p>
+    <form class="crud" id="entry-form">
+      <h3 id="entry-form-title">إضافة سلفة / خصم / سلفة مرحلة</h3>
+      <input type="hidden" id="entry-id">
+      <div class="form-grid">
+        <div class="field"><label for="entry-emp">الموظف</label><select id="entry-emp" required></select></div>
+        <div class="field"><label for="entry-type">النوع</label>
+          <select id="entry-type">
+            <option value="advance">سلفة</option>
+            <option value="deduction">خصم</option>
+            <option value="carried">سلفة مرحلة (من شهر سابق)</option>
+          </select></div>
+        <div class="field"><label for="entry-amount">القيمة (جنيه)</label><input id="entry-amount" type="number" min="0" step="any" required></div>
+        <div class="field"><label for="entry-branch">الفرع اللي اتاخدت منه</label><input id="entry-branch" required list="branch-list"></div>
+        <div class="field"><label for="entry-date">التاريخ</label><input id="entry-date" type="date"></div>
+        <div class="field"><label for="entry-note">ملاحظة</label><input id="entry-note" placeholder="SAMPLE"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn" type="submit" id="entry-submit">حفظ القيد</button>
+        <button class="btn ghost" type="button" id="entry-cancel" hidden>إلغاء التعديل</button>
+      </div>
+    </form>
+    <div class="table-wrap"><table id="ledger-table">
+      <caption>قيود السلف والخصومات والسلف المرحلة — SAMPLE</caption>
+      <thead><tr><th>التاريخ</th><th>الموظف</th><th>فرع الموظف</th><th>النوع</th><th>القيمة</th>
+      <th>فرع الصرف</th><th>علامات</th><th>ملاحظة</th><th class="no-print">إجراءات</th></tr></thead>
+      <tbody></tbody><tfoot></tfoot></table></div>
+  </section>
+
+  <!-- ===== Net pay ===== -->
+  <section class="panel" id="panel-netpay" role="tabpanel" aria-labelledby="tab-netpay">
+    <h2>صافي المرتبات</h2>
+    <p class="sub">كشف المرتبات الكامل: من الأساسي المتناسب لحد الصافي المستحق، مع تنبيه فوري لو الصافي سالب
+      أو السلف عدّت نسبة التحذير من المرتب.</p>
+    <div class="table-wrap"><table id="net-table">
+      <caption>كشف مرتبات الشهر — SAMPLE (كل القيم بالجنيه)</caption>
+      <thead><tr><th>الكود</th><th>الاسم</th><th>الفرع / القسم</th><th>المتناسب</th><th>مكافأة</th>
+      <th>أوفرتايم</th><th>الإجمالي</th><th>سلف</th><th>خصومات</th><th>مرحلة</th>
+      <th>إجمالي الاستقطاعات</th><th>الصافي</th><th>تنبيه</th></tr></thead>
+      <tbody></tbody><tfoot></tfoot></table></div>
+  </section>
+
+  <!-- ===== Payslip ===== -->
+  <section class="panel" id="panel-payslip" role="tabpanel" aria-labelledby="tab-payslip">
+    <h2>قسيمة المرتب</h2>
+    <p class="sub no-print">اختر موظفًا لعرض قسيمته جاهزة للطباعة — القسيمة بتوضح كل بند اتخصم وليه.</p>
+    <div class="field no-print" style="max-width:380px">
+      <label for="payslip-emp">الموظف</label><select id="payslip-emp"></select></div>
+    <div id="payslip-box"></div>
+    <div class="form-actions no-print" style="justify-content:center">
+      <button class="btn gold" id="btn-print-payslip" type="button">طباعة القسيمة فقط</button>
+    </div>
+  </section>
+
+  <!-- ===== Summary ===== -->
+  <section class="panel" id="panel-summary" role="tabpanel" aria-labelledby="tab-summary">
+    <h2>ملخص الفروع والأقسام</h2>
+    <p class="sub">تكلفة كل فرع وقسم لوحده، والإجمالي العام — مجموع الفروع لازم يساوي إجمالي الكشف بالظبط (فحص صفري).</p>
+    <div class="table-wrap"><table id="branch-table">
+      <caption>الملخص حسب الفرع — SAMPLE</caption>
+      <thead><tr><th>الفرع</th><th>عدد الموظفين</th><th>الإجمالي</th><th>سلف</th><th>خصومات</th>
+      <th>مرحلة</th><th>إجمالي الاستقطاعات</th><th>الصافي</th></tr></thead>
+      <tbody></tbody><tfoot></tfoot></table></div>
+    <div class="table-wrap"><table id="dept-table">
+      <caption>الملخص حسب القسم — SAMPLE</caption>
+      <thead><tr><th>القسم</th><th>عدد الموظفين</th><th>الإجمالي</th><th>الاستقطاعات</th><th>الصافي</th></tr></thead>
+      <tbody></tbody><tfoot></tfoot></table></div>
+  </section>
+
+  <!-- ===== Checks ===== -->
+  <section class="panel" id="panel-checks" role="tabpanel" aria-labelledby="tab-checks">
+    <h2>الفحوصات والتنبيهات</h2>
+    <p class="sub">فحوصات صفرية لازم تطلع صفر قبل اعتماد الكشف، وتنبيهات على الصافي السالب والسلف الكبيرة والسلف العابرة للفروع.</p>
+    <div class="table-wrap"><table id="checks-table">
+      <caption>فحوصات التوازن (الفرق لازم = صفر)</caption>
+      <thead><tr><th>الفحص</th><th>الفرق</th><th>الحالة</th></tr></thead>
+      <tbody></tbody></table></div>
+    <div class="card"><h3>التنبيهات</h3><ul class="alert-list" id="alerts-list"></ul></div>
+  </section>
+
+  <!-- ===== Settings ===== -->
+  <section class="panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings">
+    <h2>الإعدادات والافتراضات القابلة للتعديل</h2>
+    <p class="sub">دي افتراضات تشغيلية بتاعتك إنت — غيّرها وهتتحفظ في متصفحك وتتطبق على كل الحسابات فورًا.</p>
+    <form class="crud" id="settings-form">
+      <h3>افتراضات الحساب</h3>
+      <div class="form-grid">
+        <div class="field"><label for="set-standard-days">الأيام القياسية في الشهر</label>
+          <input id="set-standard-days" type="number" min="1" step="any" required></div>
+        <div class="field"><label for="set-warn-pct">نسبة تحذير السلف من المرتب الأساسي (%)</label>
+          <input id="set-warn-pct" type="number" min="0" max="500" step="any" required></div>
+      </div>
+      <div class="form-actions"><button class="btn" type="submit">حفظ الافتراضات</button></div>
+    </form>
+    <div class="card">
+      <h3>البيانات</h3>
+      <p class="sub">البيانات بتتحفظ محليًا في متصفحك (localStorage) ومش بتتبعت لأي مكان.</p>
+      <div class="form-actions">
+        <button class="btn ghost" id="btn-reset" type="button">استعادة بيانات SAMPLE</button>
+        <button class="btn danger" id="btn-clear" type="button">مسح كل البيانات</button>
+      </div>
+    </div>
+    <div class="disclaimer"><strong>تنبيه مهم:</strong> هذا النظام عينة تعليمية (SAMPLE) لإدارة السلف والخصومات
+      وحساب صافي تقريبي بافتراضات قابلة للتعديل. هو <strong>لا يحسب</strong> ضرائب كسب العمل ولا التأمينات الاجتماعية
+      ولا أي استقطاعات قانونية، وليس بديلًا عن مراجعة محاسب المرتبات أو المستشار الضريبي.
+      راجع الأرقام والالتزامات القانونية مع مختص قبل أي صرف فعلي.</div>
+  </section>
+
+  <footer>
+    <p><strong>PayrollDesk — Payroll, Advances &amp; Deductions Control (SAMPLE)</strong> ·
+      تصميم محاسبي: أحمد عزت أحمد، محاسب (تقارير مالية وتسوية إيرادات وأنظمة Excel) — Cairo &amp; Remote ·
+      العرض التفاعلي ده مبني بمساعدة الذكاء الاصطناعي كواجهة عرض لعينة تعليمية، والبيانات كلها خيالية SAMPLE.</p>
+    <p class="no-print">© Ahmed Ezzat — Portfolio SAMPLE. لا تُستخدم الأرقام التجريبية في أي صرف حقيقي.</p>
+  </footer>
+</div>
+<script>
+"use strict";
+/*PURE-BEGIN*/
+/* ===== Pure payroll logic (no DOM) — unit-tested via node extraction =====
+   prorated = base * workDays / standardDays
+   gross    = prorated + bonus + overtime
+   deductions total = advances + deductions + carried-over advances
+   net      = gross - deductions total
+   NOTE: editable assumptions only. This does NOT calculate statutory
+   taxes, social insurance, or any legal payroll obligations. */
+function round2(n){ return Math.round((Number(n)||0)*100)/100; }
+function isCrossBranch(entry, employee){
+  return !!entry && !!employee && entry.branchTaken !== employee.branch;
+}
+function entriesFor(employeeId, entries){
+  return (entries||[]).filter(function(e){ return e.employeeId===employeeId; });
+}
+function sumType(list, type){
+  return round2(list.filter(function(e){return e.type===type;})
+    .reduce(function(s,e){return s+(Number(e.amount)||0);},0));
+}
+function calcEmployee(emp, entries, settings){
+  var standardDays = Number(settings && settings.standardDays) || 30;
+  var warnPct = Number(settings && settings.advanceWarnPct);
+  if(!isFinite(warnPct)) warnPct = 50;
+  var mine = entriesFor(emp.id, entries);
+  var prorated = round2((Number(emp.baseSalary)||0) * (Number(emp.workDays)||0) / standardDays);
+  var bonus = round2(emp.bonus), overtime = round2(emp.overtime);
+  var gross = round2(prorated + bonus + overtime);
+  var advances = sumType(mine,"advance");
+  var deductions = sumType(mine,"deduction");
+  var carried = sumType(mine,"carried");
+  var totalDeductions = round2(advances + deductions + carried);
+  var net = round2(gross - totalDeductions);
+  var advanceLimit = round2((Number(emp.baseSalary)||0) * warnPct / 100);
+  var crossBranch = mine.filter(function(e){ return isCrossBranch(e, emp); });
+  return {
+    employee: emp, prorated: prorated, bonus: bonus, overtime: overtime,
+    gross: gross, advances: advances, deductions: deductions, carried: carried,
+    totalDeductions: totalDeductions, net: net,
+    negativeNet: net < 0,
+    advanceWarning: advances > advanceLimit,
+    advanceLimit: advanceLimit,
+    crossBranchCount: crossBranch.length,
+    crossBranchAmount: round2(crossBranch.reduce(function(s,e){return s+(Number(e.amount)||0);},0)),
+    entries: mine
+  };
+}
+function summarize(employees, entries, settings){
+  var rows = (employees||[]).map(function(emp){ return calcEmployee(emp, entries, settings); });
+  function totals(list){
+    var t = {count:list.length, prorated:0, bonus:0, overtime:0, gross:0,
+      advances:0, deductions:0, carried:0, totalDeductions:0, net:0};
+    list.forEach(function(r){
+      t.prorated+=r.prorated; t.bonus+=r.bonus; t.overtime+=r.overtime; t.gross+=r.gross;
+      t.advances+=r.advances; t.deductions+=r.deductions; t.carried+=r.carried;
+      t.totalDeductions+=r.totalDeductions; t.net+=r.net;
+    });
+    Object.keys(t).forEach(function(k){ if(k!=="count") t[k]=round2(t[k]); });
+    return t;
+  }
+  function groupBy(key){
+    var map = {}, order = [];
+    rows.forEach(function(r){
+      var k = r.employee[key] || "—";
+      if(!map[k]){ map[k]=[]; order.push(k); }
+      map[k].push(r);
+    });
+    return order.map(function(k){
+      var t = totals(map[k]); t.name = k; return t;
+    });
+  }
+  var empIds = {};
+  (employees||[]).forEach(function(e){ empIds[e.id]=e; });
+  var ledger = {advance:0, deduction:0, carried:0, total:0, crossCount:0, crossAmount:0};
+  (entries||[]).forEach(function(e){
+    if(!empIds[e.employeeId]) return;
+    var amt = Number(e.amount)||0;
+    if(ledger.hasOwnProperty(e.type)) ledger[e.type]+=amt;
+    ledger.total+=amt;
+    if(isCrossBranch(e, empIds[e.employeeId])){ ledger.crossCount++; ledger.crossAmount+=amt; }
+  });
+  Object.keys(ledger).forEach(function(k){ if(k!=="crossCount") ledger[k]=round2(ledger[k]); });
+  return {rows:rows, total:totals(rows), byBranch:groupBy("branch"),
+          byDepartment:groupBy("department"), ledger:ledger};
+}
+function zeroChecks(summary){
+  var t = summary.total;
+  var branchNet = round2(summary.byBranch.reduce(function(s,b){return s+b.net;},0));
+  var branchGross = round2(summary.byBranch.reduce(function(s,b){return s+b.gross;},0));
+  var deptNet = round2(summary.byDepartment.reduce(function(s,b){return s+b.net;},0));
+  return [
+    {id:"gross-minus-deductions-minus-net",
+     label:"الإجمالي − الاستقطاعات − الصافي = صفر",
+     diff: round2(t.gross - t.totalDeductions - t.net)},
+    {id:"branches-net-minus-total-net",
+     label:"مجموع صافي الفروع − إجمالي الصافي = صفر",
+     diff: round2(branchNet - t.net)},
+    {id:"branches-gross-minus-total-gross",
+     label:"مجموع إجمالي الفروع − الإجمالي العام = صفر",
+     diff: round2(branchGross - t.gross)},
+    {id:"departments-net-minus-total-net",
+     label:"مجموع صافي الأقسام − إجمالي الصافي = صفر",
+     diff: round2(deptNet - t.net)},
+    {id:"ledger-minus-payroll-deductions",
+     label:"مجموع سجل السلف والخصومات − استقطاعات الكشف = صفر",
+     diff: round2(summary.ledger.total - t.totalDeductions)},
+    {id:"ledger-advances-minus-payroll-advances",
+     label:"سلف السجل − سلف الكشف = صفر",
+     diff: round2(summary.ledger.advance - t.advances)},
+    {id:"ledger-carried-minus-payroll-carried",
+     label:"السلف المرحلة في السجل − المرحلة في الكشف = صفر",
+     diff: round2(summary.ledger.carried - t.carried)}
+  ];
+}
+function buildAlerts(summary, settings){
+  var alerts = [];
+  summary.rows.forEach(function(r){
+    var e = r.employee;
+    if(r.negativeNet) alerts.push({level:"bad", code:e.code,
+      text:"صافي سالب: "+e.name+" ("+e.code+") صافي مرتبه "+r.net+
+           " — الاستقطاعات أكبر من الإجمالي، راجع السلف قبل الصرف."});
+    if(r.advanceWarning) alerts.push({level:"warn", code:e.code,
+      text:"سلف كبيرة: "+e.name+" ("+e.code+") سلفه "+r.advances+
+           " عدّت حد التحذير "+r.advanceLimit+" ("+(settings?settings.advanceWarnPct:50)+
+           "% من الأساسي)."});
+    if(r.crossBranchCount>0) alerts.push({level:"warn", code:e.code,
+      text:"سلف عابرة للفروع: "+e.name+" ("+e.code+") عنده "+r.crossBranchCount+
+           " قيد من فرع غير فرعه بقيمة "+r.crossBranchAmount+" — محتاج تسوية بين الفروع."});
+    if(r.carried>0) alerts.push({level:"warn", code:e.code,
+      text:"سلفة مرحلة: "+e.name+" ("+e.code+") عليه سلفة مرحلة من شهر سابق بقيمة "+r.carried+"."});
+  });
+  return alerts;
+}
+/*PURE-END*/
+
+/* ===== SAMPLE seed (fictional people, fictional money) ===== */
+var SEED = {
+  settings:{standardDays:30, advanceWarnPct:50},
+  employees:[
+    {id:"e1", code:"E01", name:"كريم سامي", branch:"الفرع الرئيسي", department:"التشغيل", job:"مشرف تشغيل", baseSalary:14000, workDays:30, bonus:1000, overtime:600},
+    {id:"e2", code:"E02", name:"منى خالد", branch:"الفرع الرئيسي", department:"المبيعات", job:"مسؤول مبيعات", baseSalary:11000, workDays:28, bonus:1500, overtime:0},
+    {id:"e3", code:"E03", name:"عمر فاروق", branch:"الفرع الرئيسي", department:"الإدارة", job:"محاسب مساعد", baseSalary:12000, workDays:30, bonus:0, overtime:400},
+    {id:"e4", code:"E04", name:"سارة نبيل", branch:"الفرع الرئيسي", department:"الخدمات المساندة", job:"مسؤول خدمة عملاء", baseSalary:9000, workDays:26, bonus:500, overtime:300},
+    {id:"e5", code:"E05", name:"يوسف عادل", branch:"فرع الشمال", department:"التشغيل", job:"فني تشغيل", baseSalary:10000, workDays:30, bonus:800, overtime:900},
+    {id:"e6", code:"E06", name:"هبة مصطفى", branch:"فرع الشمال", department:"المبيعات", job:"مسؤول مبيعات", baseSalary:10500, workDays:29, bonus:1200, overtime:0},
+    {id:"e7", code:"E07", name:"طارق حسن", branch:"فرع الشمال", department:"التشغيل", job:"عامل تشغيل", baseSalary:7500, workDays:24, bonus:0, overtime:500},
+    {id:"e8", code:"E08", name:"ندى وليد", branch:"فرع الشمال", department:"الإدارة", job:"إداري", baseSalary:9500, workDays:30, bonus:600, overtime:0},
+    {id:"e9", code:"E09", name:"محمود رجب", branch:"فرع الجنوب", department:"التشغيل", job:"مشرف وردية", baseSalary:13000, workDays:30, bonus:1000, overtime:700},
+    {id:"e10", code:"E10", name:"ريم أشرف", branch:"فرع الجنوب", department:"المبيعات", job:"مسؤول مبيعات", baseSalary:10800, workDays:27, bonus:900, overtime:200},
+    {id:"e11", code:"E11", name:"خالد منصور", branch:"فرع الجنوب", department:"الخدمات المساندة", job:"أمين مخزن", baseSalary:8500, workDays:30, bonus:0, overtime:350},
+    {id:"e12", code:"E12", name:"دينا سمير", branch:"فرع الجنوب", department:"الإدارة", job:"مسؤول موارد بشرية مساعد", baseSalary:11500, workDays:25, bonus:700, overtime:0}
+  ],
+  entries:[
+    {id:"n1", employeeId:"e1", type:"advance", amount:4000, branchTaken:"الفرع الرئيسي", date:"2026-12-05", note:"سلفة شهرية SAMPLE"},
+    {id:"n2", employeeId:"e2", type:"advance", amount:3000, branchTaken:"فرع الشمال", date:"2026-12-07", note:"سلفة من فرع آخر SAMPLE"},
+    {id:"n3", employeeId:"e3", type:"deduction", amount:250, branchTaken:"الفرع الرئيسي", date:"2026-12-10", note:"خصم إداري SAMPLE"},
+    {id:"n4", employeeId:"e4", type:"carried", amount:1200, branchTaken:"الفرع الرئيسي", date:"2026-12-01", note:"سلفة مرحلة من شهر سابق SAMPLE"},
+    {id:"n5", employeeId:"e5", type:"advance", amount:3500, branchTaken:"فرع الشمال", date:"2026-12-06", note:"سلفة SAMPLE"},
+    {id:"n6", employeeId:"e6", type:"advance", amount:2000, branchTaken:"فرع الجنوب", date:"2026-12-08", note:"سلفة من فرع آخر SAMPLE"},
+    {id:"n7", employeeId:"e7", type:"advance", amount:7000, branchTaken:"فرع الشمال", date:"2026-12-04", note:"سلفة كبيرة — مثال تنبيه SAMPLE"},
+    {id:"n8", employeeId:"e7", type:"deduction", amount:300, branchTaken:"فرع الشمال", date:"2026-12-12", note:"خصم SAMPLE"},
+    {id:"n9", employeeId:"e8", type:"carried", amount:900, branchTaken:"فرع الشمال", date:"2026-12-01", note:"سلفة مرحلة SAMPLE"},
+    {id:"n10", employeeId:"e9", type:"advance", amount:5000, branchTaken:"فرع الجنوب", date:"2026-12-09", note:"سلفة SAMPLE"},
+    {id:"n11", employeeId:"e10", type:"advance", amount:2500, branchTaken:"الفرع الرئيسي", date:"2026-12-11", note:"سلفة من فرع آخر SAMPLE"},
+    {id:"n12", employeeId:"e11", type:"deduction", amount:150, branchTaken:"فرع الجنوب", date:"2026-12-13", note:"خصم SAMPLE"},
+    {id:"n13", employeeId:"e12", type:"advance", amount:7000, branchTaken:"فرع الجنوب", date:"2026-12-03", note:"سلفة فوق حد التحذير SAMPLE"},
+    {id:"n14", employeeId:"e4", type:"advance", amount:5000, branchTaken:"الفرع الرئيسي", date:"2026-12-14", note:"سلفة SAMPLE"}
+  ]
+};
+
+
+/* ===== App state ===== */
+var LS_KEY = "payrollAdvancesControl.v1";
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function loadState(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw){ var s = JSON.parse(raw);
+      if(s && Array.isArray(s.employees) && Array.isArray(s.entries) && s.settings) return s; }
+  }catch(e){}
+  return clone(SEED);
+}
+var state = loadState();
+function saveState(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function fmt(n){
+  var v = round2(n);
+  return v.toLocaleString("en-US",{minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function numCell(n){ return '<td class="num'+(round2(n)<0?' neg':'')+'">'+fmt(n)+'</td>'; }
+function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+var TYPE_LABEL = {advance:"سلفة", deduction:"خصم", carried:"سلفة مرحلة"};
+
+function filteredEmployees(){
+  var b=$("f-branch").value, d=$("f-dept").value, q=$("f-search").value.trim().toLowerCase();
+  return state.employees.filter(function(e){
+    if(b && e.branch!==b) return false;
+    if(d && e.department!==d) return false;
+    if(q && (e.name+" "+e.code+" "+e.job+" "+e.branch+" "+e.department).toLowerCase().indexOf(q)<0) return false;
+    return true;
+  });
+}
+function currentSummary(){
+  var emps = filteredEmployees();
+  var ids = {}; emps.forEach(function(e){ ids[e.id]=1; });
+  var entries = state.entries.filter(function(en){ return ids[en.employeeId]; });
+  return summarize(emps, entries, state.settings);
+}
+function refreshFilterOptions(){
+  function fill(sel, values, allLabel){
+    var cur = sel.value;
+    sel.innerHTML = '<option value="">'+allLabel+'</option>' + values.map(function(v){
+      return '<option value="'+esc(v)+'">'+esc(v)+'</option>'; }).join("");
+    if(values.indexOf(cur)>=0) sel.value = cur;
+  }
+  var branches=[], depts=[];
+  state.employees.forEach(function(e){
+    if(branches.indexOf(e.branch)<0) branches.push(e.branch);
+    if(depts.indexOf(e.department)<0) depts.push(e.department);
+  });
+  state.entries.forEach(function(en){
+    if(en.branchTaken && branches.indexOf(en.branchTaken)<0) branches.push(en.branchTaken);
+  });
+  fill($("f-branch"), branches, "كل الفروع");
+  fill($("f-dept"), depts, "كل الأقسام");
+  $("branch-list").innerHTML = branches.map(function(v){return '<option value="'+esc(v)+'">';}).join("");
+  $("dept-list").innerHTML = depts.map(function(v){return '<option value="'+esc(v)+'">';}).join("");
+  var empOpts = state.employees.map(function(e){
+    return '<option value="'+esc(e.id)+'">'+esc(e.code)+" — "+esc(e.name)+" ("+esc(e.branch)+")</option>";
+  }).join("");
+  var curEntry = $("entry-emp").value, curSlip = $("payslip-emp").value;
+  $("entry-emp").innerHTML = empOpts || '<option value="">لا يوجد موظفون</option>';
+  $("payslip-emp").innerHTML = empOpts || '<option value="">لا يوجد موظفون</option>';
+  if(state.employees.some(function(e){return e.id===curEntry;})) $("entry-emp").value = curEntry;
+  if(state.employees.some(function(e){return e.id===curSlip;})) $("payslip-emp").value = curSlip;
+}
+function bars(el, items, cls){
+  var max = Math.max.apply(null, items.map(function(i){return Math.abs(i.value);}).concat([1]));
+  el.innerHTML = items.length ? items.map(function(i){
+    var pct = Math.max(0, Math.min(100, Math.abs(i.value)/max*100));
+    return '<div class="bar-row"><span>'+esc(i.label)+'</span>'+
+      '<span class="bar-track"><span class="bar-fill '+(cls||"")+'" style="display:block;width:'+pct+'%"></span></span>'+
+      '<span class="bar-val num'+(i.value<0?' neg':'')+'">'+fmt(i.value)+'</span></div>';
+  }).join("") : '<p class="empty">لا توجد بيانات مطابقة للتصفية.</p>';
+}
+function alertItems(alerts){
+  if(!alerts.length) return '<li class="ok">لا توجد تنبيهات — الكشف نظيف حسب الافتراضات الحالية. ✓</li>';
+  return alerts.map(function(a){
+    return '<li class="'+a.level+'">'+(a.level==="bad"?"⛔ ":"⚠ ")+esc(a.text)+'</li>';
+  }).join("");
+}
+
+function render(){
+  refreshFilterOptions();
+  var s = currentSummary(), t = s.total;
+  var alerts = buildAlerts(s, state.settings);
+  var negCount = s.rows.filter(function(r){return r.negativeNet;}).length;
+  /* KPIs */
+  $("kpis").innerHTML = [
+    {label:"عدد الموظفين (حسب التصفية)", value:String(t.count), hint:"من إجمالي "+state.employees.length+" موظف SAMPLE"},
+    {label:"إجمالي المرتبات قبل الاستقطاعات", value:fmt(t.gross), hint:"متناسب + مكافآت + أوفرتايم"},
+    {label:"إجمالي السلف", value:fmt(t.advances), hint:"منها عابرة للفروع: "+fmt(s.ledger.crossAmount)+" ("+s.ledger.crossCount+" قيد)"},
+    {label:"خصومات + سلف مرحلة", value:fmt(t.deductions+t.carried), hint:"خصومات "+fmt(t.deductions)+" · مرحلة "+fmt(t.carried)},
+    {label:"إجمالي الاستقطاعات", value:fmt(t.totalDeductions), hint:"سلف + خصومات + مرحلة"},
+    {label:"صافي المستحق للصرف", value:fmt(t.net), hint:negCount?("فيه "+negCount+" صافي سالب — راجع التنبيهات"):"لا يوجد صافي سالب",
+     cls:negCount?"bad":""}
+  ].map(function(k){
+    return '<div class="kpi '+(k.cls||"")+'"><div class="label">'+esc(k.label)+'</div>'+
+      '<div class="value num">'+esc(k.value)+'</div><div class="hint">'+esc(k.hint)+'</div></div>';
+  }).join("");
+  /* Charts */
+  bars($("chart-branch"), s.byBranch.map(function(b){return {label:b.name, value:b.net};}), "plum");
+  bars($("chart-deductions"), [
+    {label:"سلف", value:t.advances}, {label:"خصومات", value:t.deductions},
+    {label:"سلف مرحلة", value:t.carried}], "");
+  bars($("chart-dept"), s.byDepartment.map(function(b){return {label:b.name, value:b.gross};}), "gold");
+  $("dash-alerts").innerHTML = alertItems(alerts.slice(0,6));
+  /* Employees */
+  $("emp-table").querySelector("tbody").innerHTML = s.rows.length ? s.rows.map(function(r){
+    var e=r.employee;
+    return "<tr><td>"+esc(e.code)+"</td><td>"+esc(e.name)+"</td><td>"+esc(e.branch)+"</td><td>"+
+      esc(e.department)+"</td><td>"+esc(e.job)+"</td>"+numCell(e.baseSalary)+
+      '<td class="num">'+esc(e.workDays)+"</td>"+numCell(r.net)+
+      '<td class="actions-cell no-print"><button class="btn small ghost" data-edit-emp="'+esc(e.id)+'">تعديل</button> '+
+      '<button class="btn small danger" data-del-emp="'+esc(e.id)+'">حذف</button></td></tr>';
+  }).join("") : '<tr><td colspan="9" class="empty">لا يوجد موظفون مطابقون — أضف موظفًا أو غيّر التصفية.</td></tr>';
+  /* Attendance (inline editable work days) */
+  $("att-table").querySelector("tbody").innerHTML = s.rows.map(function(r){
+    var e=r.employee, pct = state.settings.standardDays ?
+      Math.round((Number(e.workDays)||0)/state.settings.standardDays*1000)/10 : 0;
+    return "<tr><td>"+esc(e.code)+"</td><td>"+esc(e.name)+"</td><td>"+esc(e.branch)+"</td>"+
+      '<td><input type="number" min="0" step="any" value="'+esc(e.workDays)+'" data-days="'+esc(e.id)+
+      '" aria-label="أيام عمل '+esc(e.name)+'" style="width:90px;padding:6px 8px;border:1px solid var(--line);border-radius:8px"></td>'+
+      '<td class="num">'+esc(state.settings.standardDays)+'</td><td class="num">'+pct+'%</td>'+
+      numCell(e.baseSalary)+numCell(r.prorated)+"</tr>";
+  }).join("");
+  /* Salary (inline editable bonus/overtime) */
+  $("sal-table").querySelector("tbody").innerHTML = s.rows.map(function(r){
+    var e=r.employee;
+    function inp(field,val){
+      return '<td><input type="number" min="0" step="any" value="'+esc(val)+'" data-'+field+'="'+esc(e.id)+
+        '" aria-label="'+field+" "+esc(e.name)+'" style="width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px"></td>';
+    }
+    return "<tr><td>"+esc(e.code)+"</td><td>"+esc(e.name)+"</td>"+numCell(r.prorated)+
+      inp("bonus",e.bonus)+inp("overtime",e.overtime)+numCell(r.gross)+"</tr>";
+  }).join("");
+  $("sal-table").querySelector("tfoot").innerHTML =
+    "<tr><td colspan='2'>الإجمالي</td>"+numCell(t.prorated)+numCell(t.bonus)+numCell(t.overtime)+numCell(t.gross)+"</tr>";
+  /* Ledger */
+  var empById={}; state.employees.forEach(function(e){empById[e.id]=e;});
+  var visibleIds={}; s.rows.forEach(function(r){visibleIds[r.employee.id]=1;});
+  var ledgerRows = state.entries.filter(function(en){return visibleIds[en.employeeId];})
+    .slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
+  $("ledger-table").querySelector("tbody").innerHTML = ledgerRows.length ? ledgerRows.map(function(en){
+    var e=empById[en.employeeId]||{name:"؟",code:"",branch:""};
+    var cross = isCrossBranch(en,e);
+    return "<tr><td class='num'>"+esc(en.date||"—")+"</td><td>"+esc(e.name)+" ("+esc(e.code)+")</td><td>"+
+      esc(e.branch)+'</td><td><span class="badge '+esc(en.type)+'">'+esc(TYPE_LABEL[en.type]||en.type)+"</span></td>"+
+      numCell(en.amount)+"<td>"+esc(en.branchTaken)+"</td><td>"+
+      (cross?'<span class="badge cross">عابرة للفروع</span>':"—")+"</td><td>"+esc(en.note)+"</td>"+
+      '<td class="actions-cell no-print"><button class="btn small ghost" data-edit-entry="'+esc(en.id)+'">تعديل</button> '+
+      '<button class="btn small danger" data-del-entry="'+esc(en.id)+'">حذف</button></td></tr>';
+  }).join("") : '<tr><td colspan="9" class="empty">لا توجد قيود مطابقة للتصفية.</td></tr>';
+  $("ledger-table").querySelector("tfoot").innerHTML =
+    "<tr><td colspan='4'>الإجمالي (حسب التصفية)</td>"+numCell(s.ledger.total)+
+    "<td colspan='4'>عابرة للفروع: "+s.ledger.crossCount+" قيد بقيمة "+fmt(s.ledger.crossAmount)+"</td></tr>";
+  /* Net pay */
+  $("net-table").querySelector("tbody").innerHTML = s.rows.length ? s.rows.map(function(r){
+    var e=r.employee, flags=[];
+    if(r.negativeNet) flags.push('<span class="badge alert">صافي سالب</span>');
+    if(r.advanceWarning) flags.push('<span class="badge warnb">سلف فوق الحد</span>');
+    if(r.crossBranchCount) flags.push('<span class="badge cross">عابرة للفروع</span>');
+    if(!flags.length) flags.push('<span class="badge ok">سليم</span>');
+    return "<tr><td>"+esc(e.code)+"</td><td>"+esc(e.name)+"</td><td>"+esc(e.branch)+" / "+esc(e.department)+"</td>"+
+      numCell(r.prorated)+numCell(r.bonus)+numCell(r.overtime)+numCell(r.gross)+
+      numCell(r.advances)+numCell(r.deductions)+numCell(r.carried)+numCell(r.totalDeductions)+
+      numCell(r.net)+"<td>"+flags.join(" ")+"</td></tr>";
+  }).join("") : '<tr><td colspan="13" class="empty">لا توجد بيانات.</td></tr>';
+  $("net-table").querySelector("tfoot").innerHTML =
+    "<tr><td colspan='3'>الإجمالي العام</td>"+numCell(t.prorated)+numCell(t.bonus)+numCell(t.overtime)+
+    numCell(t.gross)+numCell(t.advances)+numCell(t.deductions)+numCell(t.carried)+
+    numCell(t.totalDeductions)+numCell(t.net)+"<td></td></tr>";
+  /* Summary */
+  $("branch-table").querySelector("tbody").innerHTML = s.byBranch.map(function(b){
+    return "<tr><td>"+esc(b.name)+"</td><td class='num'>"+b.count+"</td>"+numCell(b.gross)+
+      numCell(b.advances)+numCell(b.deductions)+numCell(b.carried)+numCell(b.totalDeductions)+numCell(b.net)+"</tr>";
+  }).join("");
+  $("branch-table").querySelector("tfoot").innerHTML =
+    "<tr><td>الإجمالي العام</td><td class='num'>"+t.count+"</td>"+numCell(t.gross)+numCell(t.advances)+
+    numCell(t.deductions)+numCell(t.carried)+numCell(t.totalDeductions)+numCell(t.net)+"</tr>";
+  $("dept-table").querySelector("tbody").innerHTML = s.byDepartment.map(function(b){
+    return "<tr><td>"+esc(b.name)+"</td><td class='num'>"+b.count+"</td>"+numCell(b.gross)+
+      numCell(b.totalDeductions)+numCell(b.net)+"</tr>";
+  }).join("");
+  $("dept-table").querySelector("tfoot").innerHTML =
+    "<tr><td>الإجمالي العام</td><td class='num'>"+t.count+"</td>"+numCell(t.gross)+
+    numCell(t.totalDeductions)+numCell(t.net)+"</tr>";
+  /* Checks + alerts */
+  $("checks-table").querySelector("tbody").innerHTML = zeroChecks(s).map(function(c){
+    var ok = Math.abs(c.diff) < 0.005;
+    return "<tr><td>"+esc(c.label)+'</td><td class="num check-diff '+(ok?"zero":"nonzero")+'">'+fmt(c.diff)+
+      '</td><td>'+(ok?'<span class="badge ok">صفر ✓</span>':'<span class="badge alert">فرق! راجع</span>')+"</td></tr>";
+  }).join("");
+  $("alerts-list").innerHTML = alertItems(alerts);
+  /* Settings inputs */
+  $("set-standard-days").value = state.settings.standardDays;
+  $("set-warn-pct").value = state.settings.advanceWarnPct;
+  renderPayslip();
+}
+function renderPayslip(){
+  var id = $("payslip-emp").value;
+  var emp = state.employees.filter(function(e){return e.id===id;})[0];
+  if(!emp){ $("payslip-box").innerHTML = '<p class="empty">لا يوجد موظف لعرض قسيمته.</p>'; return; }
+  var r = calcEmployee(emp, state.entries, state.settings);
+  var entryRows = r.entries.slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date));})
+    .map(function(en){
+      return "<tr><td>"+esc(TYPE_LABEL[en.type]||en.type)+
+        (isCrossBranch(en,emp)?' <span class="badge cross">من فرع آخر: '+esc(en.branchTaken)+"</span>":"")+
+        " — "+esc(en.note)+'</td><td class="num">'+esc(en.date||"")+"</td>"+numCell(-en.amount)+"</tr>";
+    }).join("");
+  $("payslip-box").innerHTML =
+    '<div class="payslip"><div class="payslip-head"><div><h3>قسيمة مرتب — SAMPLE</h3>'+
+    '<div>'+esc(emp.name)+" ("+esc(emp.code)+") · "+esc(emp.job)+"</div>"+
+    '<div>'+esc(emp.branch)+" — "+esc(emp.department)+"</div></div>"+
+    '<div>أيام العمل: <b class="num">'+esc(emp.workDays)+" / "+esc(state.settings.standardDays)+"</b><br>"+
+    'الأساسي الشهري: <b class="num">'+fmt(emp.baseSalary)+"</b> جنيه SAMPLE</div></div>"+
+    '<table><caption>بنود الاستحقاق والاستقطاع</caption><thead><tr><th>البند</th><th>التاريخ</th><th>القيمة</th></tr></thead><tbody>'+
+    "<tr><td>الأساسي المتناسب مع أيام العمل</td><td></td>"+numCell(r.prorated)+"</tr>"+
+    "<tr><td>مكافأة</td><td></td>"+numCell(r.bonus)+"</tr>"+
+    "<tr><td>أوفرتايم</td><td></td>"+numCell(r.overtime)+"</tr>"+
+    "<tr><td><strong>الإجمالي قبل الاستقطاعات</strong></td><td></td>"+numCell(r.gross)+"</tr>"+
+    (entryRows || '<tr><td colspan="3">لا توجد سلف أو خصومات هذا الشهر.</td></tr>')+
+    "<tr><td><strong>إجمالي الاستقطاعات</strong> (سلف "+fmt(r.advances)+" + خصومات "+fmt(r.deductions)+
+    " + مرحلة "+fmt(r.carried)+")</td><td></td>"+numCell(-r.totalDeductions)+"</tr>"+
+    '</tbody></table>'+
+    '<div class="net-box"><span>صافي المستحق للصرف'+(r.negativeNet?" — سالب! راجع قبل الصرف":"")+
+    '</span><span class="amount num">'+fmt(r.net)+" جنيه</span></div>"+
+    '<p class="note">قسيمة تجريبية SAMPLE بافتراضات قابلة للتعديل — لا تشمل ضرائب أو تأمينات اجتماعية '+
+    "أو أي استقطاعات قانونية. راجع محاسب المرتبات/المستشار الضريبي قبل أي صرف فعلي.</p></div>";
+}
+
+/* ===== Tabs ===== */
+document.querySelectorAll("nav.tabs button").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    document.querySelectorAll("nav.tabs button").forEach(function(b){
+      b.setAttribute("aria-selected", b===btn ? "true" : "false"); });
+    document.querySelectorAll("section.panel").forEach(function(p){
+      p.classList.toggle("active", p.id === "panel-"+btn.dataset.tab); });
+  });
+});
+["f-branch","f-dept"].forEach(function(id){ $(id).addEventListener("change", render); });
+$("f-search").addEventListener("input", render);
+$("payslip-emp").addEventListener("change", renderPayslip);
+$("btn-print").addEventListener("click", function(){
+  document.body.classList.remove("printing-payslip"); window.print(); });
+$("btn-print-payslip").addEventListener("click", function(){
+  document.body.classList.add("printing-payslip"); window.print();
+  setTimeout(function(){ document.body.classList.remove("printing-payslip"); }, 500); });
+
+/* ===== Employee CRUD ===== */
+function resetEmpForm(){
+  $("emp-form").reset(); $("emp-id").value=""; $("emp-bonus").value=0; $("emp-overtime").value=0;
+  $("emp-form-title").textContent="إضافة موظف"; $("emp-submit").textContent="حفظ الموظف";
+  $("emp-cancel").hidden=true;
+}
+$("emp-form").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var data = {code:$("emp-code").value.trim(), name:$("emp-name").value.trim(),
+    branch:$("emp-branch").value.trim(), department:$("emp-dept").value.trim(),
+    job:$("emp-job").value.trim(), baseSalary:Number($("emp-base").value)||0,
+    workDays:Number($("emp-days").value)||0, bonus:Number($("emp-bonus").value)||0,
+    overtime:Number($("emp-overtime").value)||0};
+  var id = $("emp-id").value;
+  if(id){ var emp = state.employees.filter(function(e){return e.id===id;})[0];
+    if(emp) Object.assign(emp, data);
+  } else { data.id = uid("e"); state.employees.push(data); }
+  saveState(); resetEmpForm(); render();
+});
+$("emp-cancel").addEventListener("click", resetEmpForm);
+/* ===== Entry CRUD ===== */
+function resetEntryForm(){
+  $("entry-form").reset(); $("entry-id").value="";
+  $("entry-form-title").textContent="إضافة سلفة / خصم / سلفة مرحلة";
+  $("entry-submit").textContent="حفظ القيد"; $("entry-cancel").hidden=true;
+}
+$("entry-form").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  if(!$("entry-emp").value){ alert("أضف موظفًا أولًا."); return; }
+  var data = {employeeId:$("entry-emp").value, type:$("entry-type").value,
+    amount:Number($("entry-amount").value)||0, branchTaken:$("entry-branch").value.trim(),
+    date:$("entry-date").value, note:$("entry-note").value.trim()};
+  var id = $("entry-id").value;
+  if(id){ var en = state.entries.filter(function(x){return x.id===id;})[0];
+    if(en) Object.assign(en, data);
+  } else { data.id = uid("n"); state.entries.push(data); }
+  saveState(); resetEntryForm(); render();
+});
+$("entry-cancel").addEventListener("click", resetEntryForm);
+/* Entry employee -> default branch taken = employee branch */
+$("entry-emp").addEventListener("change", function(){
+  var emp = state.employees.filter(function(e){return e.id===$("entry-emp").value;})[0];
+  if(emp && !$("entry-id").value) $("entry-branch").value = emp.branch;
+});
+/* Delegated edit/delete + inline edits */
+document.addEventListener("click", function(ev){
+  var t = ev.target;
+  function attr(name){ return t.getAttribute && t.getAttribute(name); }
+  var id;
+  if((id=attr("data-edit-emp"))){
+    var e = state.employees.filter(function(x){return x.id===id;})[0]; if(!e) return;
+    $("emp-id").value=e.id; $("emp-code").value=e.code; $("emp-name").value=e.name;
+    $("emp-branch").value=e.branch; $("emp-dept").value=e.department; $("emp-job").value=e.job;
+    $("emp-base").value=e.baseSalary; $("emp-days").value=e.workDays;
+    $("emp-bonus").value=e.bonus; $("emp-overtime").value=e.overtime;
+    $("emp-form-title").textContent="تعديل موظف: "+e.name; $("emp-submit").textContent="حفظ التعديل";
+    $("emp-cancel").hidden=false; $("emp-form").scrollIntoView({behavior:"smooth"});
+  } else if((id=attr("data-del-emp"))){
+    var e2 = state.employees.filter(function(x){return x.id===id;})[0];
+    if(e2 && confirm("حذف الموظف "+e2.name+" وكل قيود سلفه وخصوماته؟")){
+      state.employees = state.employees.filter(function(x){return x.id!==id;});
+      state.entries = state.entries.filter(function(x){return x.employeeId!==id;});
+      saveState(); render();
+    }
+  } else if((id=attr("data-edit-entry"))){
+    var en = state.entries.filter(function(x){return x.id===id;})[0]; if(!en) return;
+    $("entry-id").value=en.id; $("entry-emp").value=en.employeeId; $("entry-type").value=en.type;
+    $("entry-amount").value=en.amount; $("entry-branch").value=en.branchTaken;
+    $("entry-date").value=en.date||""; $("entry-note").value=en.note||"";
+    $("entry-form-title").textContent="تعديل قيد"; $("entry-submit").textContent="حفظ التعديل";
+    $("entry-cancel").hidden=false; $("entry-form").scrollIntoView({behavior:"smooth"});
+  } else if((id=attr("data-del-entry"))){
+    if(confirm("حذف هذا القيد من سجل السلف والخصومات؟")){
+      state.entries = state.entries.filter(function(x){return x.id!==id;});
+      saveState(); render();
+    }
+  }
+});
+document.addEventListener("change", function(ev){
+  var t = ev.target; if(!t.getAttribute) return;
+  [["data-days","workDays"],["data-bonus","bonus"],["data-overtime","overtime"]].forEach(function(pair){
+    var id = t.getAttribute(pair[0]);
+    if(id){ var e = state.employees.filter(function(x){return x.id===id;})[0];
+      if(e){ e[pair[1]] = Number(t.value)||0; saveState(); render(); } }
+  });
+});
+/* ===== Settings / data ===== */
+$("settings-form").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  state.settings.standardDays = Math.max(1, Number($("set-standard-days").value)||30);
+  state.settings.advanceWarnPct = Math.max(0, Number($("set-warn-pct").value)||0);
+  saveState(); render(); alert("اتحفظت الافتراضات واتطبقت على كل الحسابات.");
+});
+$("btn-reset").addEventListener("click", function(){
+  if(confirm("استعادة بيانات SAMPLE الأصلية؟ أي تعديلات حالية هتتمسح.")){
+    state = clone(SEED); saveState(); resetEmpForm(); resetEntryForm(); render(); }
+});
+$("btn-clear").addEventListener("click", function(){
+  if(confirm("مسح كل الموظفين والقيود؟ الافتراضات هتفضل زي ما هي.")){
+    state.employees=[]; state.entries=[]; saveState(); render(); }
+});
+/* ===== CSV export / import =====
+   Unified format (same as sample-data.csv):
+   record_type,id,code,name,branch,department,job,base_salary,work_days,bonus,overtime,
+   employee_code,entry_type,amount,branch_taken,date,note,sample */
+function csvCell(v){
+  var s = String(v==null?"":v);
+  return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+}
+function download(name, text){
+  var blob = new Blob(["\ufeff"+text], {type:"text/csv;charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 300);
+}
+var CSV_HEADER = ["record_type","id","code","name","branch","department","job","base_salary",
+  "work_days","bonus","overtime","employee_code","entry_type","amount","branch_taken","date","note","sample"];
+$("btn-export-data").addEventListener("click", function(){
+  var codeById={}; state.employees.forEach(function(e){codeById[e.id]=e.code;});
+  var lines=[CSV_HEADER.join(",")];
+  state.employees.forEach(function(e){
+    lines.push(["employee",e.id,e.code,e.name,e.branch,e.department,e.job,e.baseSalary,
+      e.workDays,e.bonus,e.overtime,"","","","","","","SAMPLE"].map(csvCell).join(",")); });
+  state.entries.forEach(function(en){
+    lines.push(["entry",en.id,"","","","","","","","","",codeById[en.employeeId]||"",
+      en.type,en.amount,en.branchTaken,en.date,en.note,"SAMPLE"].map(csvCell).join(",")); });
+  download("payroll-advances-data-SAMPLE.csv", lines.join("\n"));
+});
+$("btn-export-payroll").addEventListener("click", function(){
+  var s = currentSummary(), t = s.total;
+  var head = ["code","name","branch","department","job","base_salary","work_days","standard_days",
+    "prorated","bonus","overtime","gross","advances","deductions","carried",
+    "total_deductions","net","sample"];
+  var lines=[head.join(",")];
+  s.rows.forEach(function(r){ var e=r.employee;
+    lines.push([e.code,e.name,e.branch,e.department,e.job,e.baseSalary,e.workDays,
+      state.settings.standardDays,r.prorated,r.bonus,r.overtime,r.gross,r.advances,
+      r.deductions,r.carried,r.totalDeductions,r.net,"SAMPLE"].map(csvCell).join(",")); });
+  lines.push(["TOTAL","","","","","","","",t.prorated,t.bonus,t.overtime,t.gross,t.advances,
+    t.deductions,t.carried,t.totalDeductions,t.net,"SAMPLE"].map(csvCell).join(","));
+  download("payroll-sheet-SAMPLE.csv", lines.join("\n"));
+});
+function parseCSV(text){
+  var rows=[], row=[], cell="", inQ=false;
+  text = text.replace(/^\ufeff/,"");
+  for(var i=0;i<text.length;i++){
+    var c=text[i];
+    if(inQ){
+      if(c==='"'){ if(text[i+1]==='"'){cell+='"';i++;} else inQ=false; }
+      else cell+=c;
+    } else if(c==='"') inQ=true;
+    else if(c===","){ row.push(cell); cell=""; }
+    else if(c==="\n"||c==="\r"){
+      if(c==="\r" && text[i+1]==="\n") i++;
+      row.push(cell); cell="";
+      if(row.length>1 || row[0]!=="") rows.push(row);
+      row=[];
+    } else cell+=c;
+  }
+  if(cell!==""||row.length){ row.push(cell); rows.push(row); }
+  return rows;
+}
+$("file-import").addEventListener("change", function(ev){
+  var file = ev.target.files[0]; if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var rows = parseCSV(String(reader.result));
+      var head = rows[0].map(function(h){return h.trim();});
+      function idx(name){ return head.indexOf(name); }
+      if(idx("record_type")<0) throw new Error("الملف لازم يكون بنفس صيغة sample-data.csv (عمود record_type).");
+      var employees=[], entries=[], idByCode={};
+      rows.slice(1).forEach(function(r){
+        function g(name){ var i=idx(name); return i>=0 ? (r[i]||"").trim() : ""; }
+        if(g("record_type")==="employee"){
+          var emp={id:g("id")||uid("e"), code:g("code"), name:g("name"), branch:g("branch"),
+            department:g("department"), job:g("job"), baseSalary:Number(g("base_salary"))||0,
+            workDays:Number(g("work_days"))||0, bonus:Number(g("bonus"))||0,
+            overtime:Number(g("overtime"))||0};
+          employees.push(emp); idByCode[emp.code]=emp.id;
+        }
+      });
+      rows.slice(1).forEach(function(r){
+        function g(name){ var i=idx(name); return i>=0 ? (r[i]||"").trim() : ""; }
+        if(g("record_type")==="entry" && idByCode[g("employee_code")]){
+          entries.push({id:g("id")||uid("n"), employeeId:idByCode[g("employee_code")],
+            type:["advance","deduction","carried"].indexOf(g("entry_type"))>=0?g("entry_type"):"advance",
+            amount:Number(g("amount"))||0, branchTaken:g("branch_taken"),
+            date:g("date"), note:g("note")});
+        }
+      });
+      if(!employees.length) throw new Error("ما لقيناش أي موظفين في الملف.");
+      if(!confirm("استيراد "+employees.length+" موظف و"+entries.length+" قيد؟ البيانات الحالية هتتستبدل.")) return;
+      state.employees=employees; state.entries=entries;
+      saveState(); render(); alert("تم الاستيراد بنجاح.");
+    }catch(err){ alert("فشل الاستيراد: "+err.message); }
+    ev.target.value="";
+  };
+  reader.readAsText(file);
+});
+
+render();
+</script>
+</body>
+</html>

@@ -70,6 +70,19 @@ check("html v2: import preview + JSON backup/restore + Excel export, no CDN",
 check("readme v3: version note 2026-12-27",
       "الإصدار v3 طلبات سلف واسترداد — 2026-12-27" in readme
       and "الإصدار v2 للاستخدام الفعلي — 2026-12-27" in readme)
+check("readme v4: version note 2026-12-28 + lock/variance/bank",
+      "الاصدار v4 اعتماد فترة ومقارنة وتحويل بنكي — 2026-12-28" in readme
+      and "سجل تدقيق" in readme and "الاستثناءات" in readme)
+check("html v4: period lock + variance + bank hooks",
+      all(k in html for k in ["panel-period", "data-period-action", "transitionPeriod",
+                              "varianceReport", "bankTransfer", "buildBankTransferCSV",
+                              "emp-bank-name", "emp-bank-account", "btn-export-bank",
+                              "audit-log", "variance-threshold", "مقارنة الفترات",
+                              "تحويل بنكي", "migrateLegacyState"]))
+check("arabic text has no shadda in html/readme",
+      "\u0651" not in html and "\u0651" not in readme)
+check("html v4: lock guards at edit points",
+      html.count("lockedAlert(") >= 6 and "periodEditError(state.periodMeta" in html)
 check("html v3: advance approval schedule guard hooks",
       all(k in html for k in ["panel-advances","advance-form","buildRecoverySchedule",
                               "guardRecovery","approvalError","data-adv-apply",
@@ -189,6 +202,64 @@ const impAdv=mapImportRows([
  ['advance_request','','','','','','','Z1','disbursed','3000','Test','reason','2027-01','3'],
  ['advance_request','','','','','','','ZZ','requested','1000','X','reason','2027-01','2']],uidFn);
 out.impAdv=impAdv.advanceRequests.length; out.impAdvSched=impAdv.advanceRequests[0]&&impAdv.advanceRequests[0].schedule.length; out.impAdvErrs=impAdv.errors;
+// v4 period approval + lock + audit
+let meta={};
+out.tPrepare=transitionPeriod(meta,'2026-12','prepare','Ahmed','', '2026-12-28T10:00:00Z');
+out.tReviewEarly=transitionPeriod(meta,'2026-12','approve','Boss','', '2026-12-28T10:01:00Z');
+out.tReview=transitionPeriod(meta,'2026-12','review','Reviewer','', '2026-12-28T10:02:00Z');
+out.tApproveSelf=transitionPeriod(meta,'2026-12','approve','ahmed','', '2026-12-28T10:03:00Z');
+out.tApprove=transitionPeriod(meta,'2026-12','approve','Boss','', '2026-12-28T10:04:00Z');
+out.bankBeforeLock=bankTransfer(SEED.employees,SEED.entries,SEED.settings,'2026-12',{},meta);
+out.tLock=transitionPeriod(meta,'2026-12','lock','Boss','', '2026-12-28T10:05:00Z');
+out.locked=isPeriodLocked(meta,'2026-12');
+out.lockEditError=periodEditError(meta,'2026-12');
+out.canEditLocked=canEditPeriod(meta,'2026-12');
+out.tUnlockNoReason=transitionPeriod(meta,'2026-12','unlock','Boss','', '2026-12-28T10:06:00Z');
+out.tUnlock=transitionPeriod(meta,'2026-12','unlock','Boss','تصحيح مكافأة', '2026-12-28T10:07:00Z');
+out.afterUnlock=periodStatus(meta,'2026-12');
+out.auditTrail=[out.tPrepare.audit,out.tReview.audit,out.tApprove.audit,out.tLock.audit,out.tUnlock.audit]
+  .map(a=>a.action+':'+a.from+'>'+a.to+':'+a.actor);
+// v4 variance current vs previous per employee + branch
+const vEmps=[
+ {id:'v1',code:'V1',name:'A',branch:'North',department:'D',baseSalary:10000,workDays:30,bonus:0,overtime:0,bankName:'B',bankAccount:'EG1'},
+ {id:'v2',code:'V2',name:'C',branch:'North',department:'D',baseSalary:10000,workDays:30,bonus:0,overtime:0,bankName:'',bankAccount:''},
+ {id:'v3',code:'V3',name:'E',branch:'South',department:'D',baseSalary:5000,workDays:30,bonus:0,overtime:0,bankName:'B',bankAccount:'EG3'}];
+const vEntries=[
+ {id:'c1',employeeId:'v1',type:'advance',amount:1000,branchTaken:'North',date:'2026-12-05',status:'approved'},
+ {id:'c2',employeeId:'v2',type:'deduction',amount:500,branchTaken:'North',date:'2026-12-05',status:'approved'},
+ {id:'p1',employeeId:'v1',type:'advance',amount:3000,branchTaken:'North',date:'2026-11-05',status:'approved'}];
+const vInputs={'2026-12':{v1:{workDays:30,bonus:2000,overtime:0},v2:{workDays:30,bonus:0,overtime:0},v3:{workDays:30,bonus:0,overtime:0}},
+               '2026-11':{v1:{workDays:30,bonus:0,overtime:0},v2:{workDays:30,bonus:0,overtime:0},v3:{workDays:15,bonus:0,overtime:0}}};
+const vr=varianceReport(vEmps,vEntries,{standardDays:30,advanceWarnPct:50,varianceThresholdPct:10},
+  '2026-12',vInputs,null,{v1:'مكافأة استثنائية','branch:North':'سبب فرع'});
+out.vrPrev=vr.prevPeriod; out.vrRows=vr.rows.map(r=>[r.employee.code,r.current.gross,r.current.advances,
+  r.current.deductions,r.current.net,r.previous.net,r.change.net,r.netChangePct,r.flagged,r.reason]);
+out.vrBranches=vr.branches.map(r=>[r.name,r.current.net,r.previous.net,r.change.net,r.flagged,r.reason]);
+out.vrFlagged=vr.flaggedCount;
+const vrHigh=varianceReport(vEmps,vEntries,{standardDays:30},'2026-12',vInputs,100,{});
+out.vrHighFlagged=vrHigh.flaggedCount;
+// v4 bank transfer: approved/locked only, exceptions, total check
+let meta2={}; transitionPeriod(meta2,'2026-12','prepare','Prep','','t1');
+transitionPeriod(meta2,'2026-12','review','Rev','','t2');
+out.bankDraft=bankTransfer(vEmps,vEntries,{standardDays:30},'2026-12',vInputs,meta2);
+transitionPeriod(meta2,'2026-12','approve','Boss','','t3');
+out.bank=bankTransfer(vEmps,vEntries,{standardDays:30},'2026-12',vInputs,meta2);
+out.bankCsv=buildBankTransferCSV(out.bank);
+// v4 migration of old backup (no bank/periodMeta/audit fields)
+const oldState={mode:'real',period:'2026-11',settings:{standardDays:30,advanceWarnPct:50},
+  employees:[{id:'o1',code:'O1',name:'Old',branch:'A',department:'D',job:'',baseSalary:9000,workDays:30,bonus:0,overtime:0}],
+  entries:[{id:'oe1',employeeId:'o1',type:'advance',amount:1000,branchTaken:'A',date:'2026-11-03',note:'x'}]};
+out.migrated=migrateLegacyState(JSON.parse(JSON.stringify(oldState)));
+out.migratedValid=validateStateData(out.migrated).length;
+// v4 import bank headers Arabic + English
+const impBankAr=mapImportRows([
+ ['الكود','الاسم','الفرع','القسم','المرتب الأساسي','أيام العمل','اسم البنك','رقم الحساب'],
+ ['B1','موظف','فرع أ','قسم أ','9000','30','بنك تجريبي','EG999']],uidFn);
+out.impBankAr=[impBankAr.employees[0].bankName,impBankAr.employees[0].bankAccount];
+const impBankEn=mapImportRows([
+ ['code','name','branch','department','base_salary','work_days','bank_name','iban'],
+ ['B2','Emp','A','D','9000','30','Test Bank','EG888']],uidFn);
+out.impBankEn=[impBankEn.employees[0].bankName,impBankEn.employees[0].bankAccount];
 out.xml=buildSpreadsheetML([{name:'كشف',headers:['الاسم','الصافي'],rows:[['أحمد',4100],['TOTAL',4100]],totalRow:1}],'PayrollDesk','فترة 2026-12');
 console.log(JSON.stringify(out));
 """
@@ -258,6 +329,52 @@ if js_result:
           and any("صف 4" in e for e in o["impAdvErrs"]), str(o["impAdvErrs"]))
     check("js v2: SpreadsheetML formatted export",
           "Excel.Sheet" in o["xml"] and 'ss:Type="Number">4100' in o["xml"])
+    check("js v4: period flow prepare/review/approve/lock + approver != preparer",
+          o["tPrepare"]["ok"] and not o["tReviewEarly"]["ok"] and o["tReview"]["ok"]
+          and not o["tApproveSelf"]["ok"] and o["tApprove"]["ok"] and o["tLock"]["ok"])
+    check("js v4: lock blocks edits, unlock needs reason and returns to draft",
+          o["locked"] is True and bool(o["lockEditError"]) and o["canEditLocked"] is False
+          and not o["tUnlockNoReason"]["ok"] and o["tUnlock"]["ok"]
+          and o["afterUnlock"] == "draft")
+    check("js v4: audit trail entries",
+          o["auditTrail"] == ["prepare:draft>prepared:Ahmed",
+                              "review:prepared>reviewed:Reviewer",
+                              "approve:reviewed>approved:Boss",
+                              "lock:approved>locked:Boss",
+                              "unlock:locked>draft:Boss"], str(o["auditTrail"]))
+    check("js v4: variance per employee calc + flag + reason",
+          o["vrPrev"] == "2026-11"
+          and o["vrRows"][0][:8] == ["V1", 12000, 1000, 0, 11000, 7000, 4000, 57.14]
+          and o["vrRows"][0][8] is True and o["vrRows"][0][9] == "مكافأة استثنائية"
+          and o["vrRows"][1][8] is False, str(o["vrRows"]))
+    check("js v4: variance per branch + editable threshold",
+          o["vrBranches"][0][0] == "North" and approx(o["vrBranches"][0][1], 20500)
+          and approx(o["vrBranches"][0][2], 17000) and o["vrBranches"][0][5] == "سبب فرع"
+          and o["vrFlagged"] == 2 and o["vrHighFlagged"] == 0, str(o["vrBranches"]))
+    check("js v4: bank transfer only approved/locked",
+          o["bankDraft"]["ok"] is False and bool(o["bankDraft"]["error"])
+          and o["bank"]["ok"] is True and o["bankBeforeLock"]["ok"] is True)
+    check("js v4: bank total + exceptions = payroll net, missing bank exception",
+          approx(o["bank"]["total"], 16000) and approx(o["bank"]["exceptionsTotal"], 9500)
+          and approx(o["bank"]["payrollNetTotal"], 25500)
+          and approx(o["bank"]["checkDiff"], 0)
+          and len(o["bank"]["rows"]) == 2 and len(o["bank"]["exceptions"]) == 1
+          and o["bank"]["exceptions"][0]["code"] == "V2"
+          and "بيانات بنكية ناقصة" in o["bank"]["exceptions"][0]["reason"],
+          str(o["bank"]))
+    check("js v4: bank CSV total/exception/check rows",
+          "transfer,V1" in o["bankCsv"] and "total,,,,,16000" in o["bankCsv"]
+          and "exception,V2" in o["bankCsv"] and "difference=0" in o["bankCsv"])
+    check("js v4: old backup migration preserves data + adds defaults",
+          o["migrated"]["employees"][0]["name"] == "Old"
+          and o["migrated"]["employees"][0]["bankAccount"] == ""
+          and o["migrated"]["periodMeta"] == {} and o["migrated"]["auditLog"] == []
+          and o["migrated"]["settings"]["varianceThresholdPct"] == 10
+          and o["migrated"]["entries"][0]["status"] == "approved"
+          and o["migratedValid"] == 0, str(o["migrated"]))
+    check("js v4: import bank headers Arabic + English/IBAN",
+          o["impBankAr"] == ["بنك تجريبي", "EG999"]
+          and o["impBankEn"] == ["Test Bank", "EG888"])
 
 # ------------------------------------------------------------ sample-data.csv
 with open(os.path.join(ROOT, "sample-data.csv"), encoding="utf-8-sig", newline="") as f:
@@ -272,6 +389,10 @@ check("csv: amounts sum to seed deductions 41800",
       approx(sum(float(r["amount"]) for r in ents), 41800))
 advs = [r for r in rows if r["record_type"] == "advance_request"]
 check("csv v3: advance requests", len(advs) == 2 and advs[0]["status"] == "disbursed")
+check("csv v4: bank columns, 2 employees missing account as exception examples",
+      all("bank_name" in r and "bank_account" in r for r in rows)
+      and sum(1 for r in emps if not r["bank_account"]) == 2
+      and all(r["bank_account"].startswith("EG00SAMPLE") for r in emps if r["bank_account"]))
 check("csv v2: status+period columns",
       all(r["status"] == "approved" and r["period"] == "2026-12" for r in ents))
 
@@ -279,8 +400,8 @@ check("csv v2: status+period columns",
 try:
     from openpyxl import load_workbook
     wb = load_workbook(os.path.join(ROOT, "payroll-advances-control.xlsx"))
-    expected = ["شرح", "إعدادات", "موظفون", "سلف وخصومات", "كشف مرتبات", "ملخص فروع", "طلبات سلف واسترداد", "فحوصات"]
-    check("xlsx: 8 Arabic sheets", wb.sheetnames == expected, str(wb.sheetnames))
+    expected = ["شرح", "إعدادات", "موظفون", "سلف وخصومات", "كشف مرتبات", "ملخص فروع", "طلبات سلف واسترداد", "مقارنة الفترات", "تحويل بنكي", "فحوصات"]
+    check("xlsx: 10 Arabic sheets", wb.sheetnames == expected, str(wb.sheetnames))
     check("xlsx: all sheets RTL",
           all(wb[s].sheet_view.rightToLeft for s in expected))
     pay = wb["كشف مرتبات"]
@@ -325,6 +446,18 @@ try:
           wb["إعدادات"]["B6"].value == 50 and wb["إعدادات"]["B7"].value == 20
           and "إعدادات!$B$6" in adv_formulas and "إعدادات!$B$7" in adv_formulas
           and adv_ws["D3"].value == "مصروفة")
+    var_ws = wb["مقارنة الفترات"]
+    var_formulas = " ".join(str(c.value) for row in var_ws.iter_rows() for c in row
+                            if isinstance(c.value, str) and c.value.startswith("="))
+    check("xlsx v4: variance sheet formulas + threshold setting + reason column",
+          wb["إعدادات"]["B9"].value == 10 and "إعدادات!$B$9" in var_formulas
+          and var_ws["R2"].value == "سبب التغير" and "SUMIFS" in var_formulas)
+    bank_ws = wb["تحويل بنكي"]
+    bank_formulas = " ".join(str(c.value) for row in bank_ws.iter_rows() for c in row
+                             if isinstance(c.value, str) and c.value.startswith("="))
+    check("xlsx v4: bank sheet exceptions + employee bank columns",
+          emp_ws["J2"].value.startswith("اسم البنك") and emp_ws["K3"].value == "EG00SAMPLE0001"
+          and "بيانات بنكية ناقصة" in bank_formulas and "SUMPRODUCT" in bank_formulas)
     check("xlsx v2: payroll SUMIFS approved+period only",
           formulas.count('"معتمدة"') >= 36 and "إعدادات!$B$5" in formulas)
 except Exception as exc:  # noqa: BLE001
@@ -346,10 +479,10 @@ if soffice:
             from openpyxl import load_workbook
             wb2 = load_workbook(converted, data_only=True)
             chk = wb2["فحوصات"]
-            diffs = [chk.cell(row=r, column=2).value for r in range(3, 12)]
+            diffs = [chk.cell(row=r, column=2).value for r in range(3, 14)]
             check("libreoffice: all check diffs recalc to 0",
                   all(approx(d, 0) for d in diffs), str(diffs))
-            statuses = [chk.cell(row=r, column=3).value for r in range(3, 12)]
+            statuses = [chk.cell(row=r, column=3).value for r in range(3, 14)]
             check("libreoffice: all check statuses ✓ صفر",
                   all(s == "✓ صفر" for s in statuses), str(statuses))
             pay2 = wb2["كشف مرتبات"]
@@ -358,6 +491,14 @@ if soffice:
             check("libreoffice: advance balance due guard",
                   approx(adv2["L3"].value,6000) and approx(adv2["M3"].value,0)
                   and approx(adv2["N3"].value,0), f"{adv2['L3'].value} {adv2['M3'].value} {adv2['N3'].value}")
+            var2 = wb2["مقارنة الفترات"]
+            bank2 = wb2["تحويل بنكي"]
+            check("libreoffice v4: variance totals + bank check diff zero",
+                  approx(var2["G23"].value, 90870)
+                  and approx(bank2["E25"].value, 0)
+                  and bank2["F23"].value is not None
+                  and bank2["F23"].value < 90870,
+                  f"varNet={var2['G23'].value} bankCheck={bank2['E25'].value} transfer={bank2['F23'].value}")
             check("libreoffice: payroll totals gross/ded/net",
                   approx(pay2["J23"].value, 132670)
                   and approx(pay2["N23"].value, 41800)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-PayrollDesk v3 — Payroll, Advances & Deductions Control (real-use, SAMPLE seed)
+PayrollDesk v4 — Payroll, Advances & Deductions Control (real-use, SAMPLE seed)
 Standalone openpyxl builder for payroll-advances-control.xlsx
 
 Usage:  python3 build_workbook.py [output.xlsx]
@@ -22,20 +22,20 @@ from openpyxl.utils import get_column_letter
 OUT = sys.argv[1] if len(sys.argv) > 1 else "payroll-advances-control.xlsx"
 
 # ---------------------------------------------------------------- SAMPLE seed
-# (code, name, branch, department, job, base, work_days, bonus, overtime)
+# (code, name, branch, department, job, base, work_days, bonus, overtime, bank, account)
 EMPLOYEES = [
-    ("E01", "كريم سامي", "الفرع الرئيسي", "التشغيل", "مشرف تشغيل", 14000, 30, 1000, 600),
-    ("E02", "منى خالد", "الفرع الرئيسي", "المبيعات", "مسؤول مبيعات", 11000, 28, 1500, 0),
-    ("E03", "عمر فاروق", "الفرع الرئيسي", "الإدارة", "محاسب مساعد", 12000, 30, 0, 400),
-    ("E04", "سارة نبيل", "الفرع الرئيسي", "الخدمات المساندة", "مسؤول خدمة عملاء", 9000, 26, 500, 300),
-    ("E05", "يوسف عادل", "فرع الشمال", "التشغيل", "فني تشغيل", 10000, 30, 800, 900),
-    ("E06", "هبة مصطفى", "فرع الشمال", "المبيعات", "مسؤول مبيعات", 10500, 29, 1200, 0),
-    ("E07", "طارق حسن", "فرع الشمال", "التشغيل", "عامل تشغيل", 7500, 24, 0, 500),
-    ("E08", "ندى وليد", "فرع الشمال", "الإدارة", "إداري", 9500, 30, 600, 0),
-    ("E09", "محمود رجب", "فرع الجنوب", "التشغيل", "مشرف وردية", 13000, 30, 1000, 700),
-    ("E10", "ريم أشرف", "فرع الجنوب", "المبيعات", "مسؤول مبيعات", 10800, 27, 900, 200),
-    ("E11", "خالد منصور", "فرع الجنوب", "الخدمات المساندة", "أمين مخزن", 8500, 30, 0, 350),
-    ("E12", "دينا سمير", "فرع الجنوب", "الإدارة", "مسؤول موارد بشرية مساعد", 11500, 25, 700, 0),
+    ("E01", "كريم سامي", "الفرع الرئيسي", "التشغيل", "مشرف تشغيل", 14000, 30, 1000, 600, "بنك SAMPLE", "EG00SAMPLE0001"),
+    ("E02", "منى خالد", "الفرع الرئيسي", "المبيعات", "مسؤول مبيعات", 11000, 28, 1500, 0, "بنك SAMPLE", "EG00SAMPLE0002"),
+    ("E03", "عمر فاروق", "الفرع الرئيسي", "الإدارة", "محاسب مساعد", 12000, 30, 0, 400, "بنك SAMPLE", "EG00SAMPLE0003"),
+    ("E04", "سارة نبيل", "الفرع الرئيسي", "الخدمات المساندة", "مسؤول خدمة عملاء", 9000, 26, 500, 300, "بنك SAMPLE", "EG00SAMPLE0004"),
+    ("E05", "يوسف عادل", "فرع الشمال", "التشغيل", "فني تشغيل", 10000, 30, 800, 900, "بنك SAMPLE", "EG00SAMPLE0005"),
+    ("E06", "هبة مصطفى", "فرع الشمال", "المبيعات", "مسؤول مبيعات", 10500, 29, 1200, 0, "بنك SAMPLE", "EG00SAMPLE0006"),
+    ("E07", "طارق حسن", "فرع الشمال", "التشغيل", "عامل تشغيل", 7500, 24, 0, 500, "", ""),
+    ("E08", "ندى وليد", "فرع الشمال", "الإدارة", "إداري", 9500, 30, 600, 0, "بنك SAMPLE", "EG00SAMPLE0008"),
+    ("E09", "محمود رجب", "فرع الجنوب", "التشغيل", "مشرف وردية", 13000, 30, 1000, 700, "بنك SAMPLE", "EG00SAMPLE0009"),
+    ("E10", "ريم أشرف", "فرع الجنوب", "المبيعات", "مسؤول مبيعات", 10800, 27, 900, 200, "بنك SAMPLE", "EG00SAMPLE0010"),
+    ("E11", "خالد منصور", "فرع الجنوب", "الخدمات المساندة", "أمين مخزن", 8500, 30, 0, 350, "بنك SAMPLE", "EG00SAMPLE0011"),
+    ("E12", "دينا سمير", "فرع الجنوب", "الإدارة", "مسؤول موارد بشرية مساعد", 11500, 25, 700, 0, "", ""),
 ]
 # (date, employee_code, type_ar, amount, branch_taken, note)
 # type_ar: سلفة / خصم / سلفة مرحلة  (carried-over advance from a previous month)
@@ -142,24 +142,25 @@ rows = [
     ("إيه ده؟", "نظام Excel تجريبي لإدارة كشف مرتبات شهري: أساسي متناسب مع أيام العمل، مكافآت وأوفرتايم، "
                 "وسجل سلف وخصومات وسلف مرحلة — بما فيها السلفة اللي اتاخدت من فرع غير فرع الموظف (عابرة للفروع)."),
     ("البيانات", "كل الأسماء والمرتبات والسلف خيالية SAMPLE للعرض والتعلم فقط — ليست بيانات شركة حقيقية."),
-    ("الألوان", "أصفر = خانة إدخال تعدّلها إنت. أزرق = معادلة محسوبة، ما تكتبش فوقها."),
+    ("الألوان", "أصفر = خانة إدخال تعدلها إنت. أزرق = معادلة محسوبة، ما تكتبش فوقها."),
     ("طريقة الحساب", "المتناسب = الأساسي × أيام العمل ÷ الأيام القياسية | الإجمالي = المتناسب + مكافأة + أوفرتايم | "
                       "الاستقطاعات = سلف + خصومات + سلف مرحلة | الصافي = الإجمالي − الاستقطاعات."),
-    ("تبدأ منين؟", "1) راجع الافتراضات في شيت «إعدادات». 2) عدّل الموظفين في «موظفون». "
-                   "3) سجّل كل سلفة/خصم بسطر في «سلف وخصومات». 4) راجع «كشف مرتبات» و«ملخص فروع». "
+    ("تبدأ منين؟", "1) راجع الافتراضات في شيت «إعدادات». 2) عدل الموظفين في «موظفون». "
+                   "3) سجل كل سلفة/خصم بسطر في «سلف وخصومات». 4) راجع «كشف مرتبات» و«ملخص فروع». "
                    "5) اتأكد إن كل فحوصات «فحوصات» بصفر قبل اعتماد الكشف."),
-    ("السلفة العابرة للفروع", "لو فرع الصرف مختلف عن فرع الموظف، القيد بيتعلّم تلقائيًا «عابرة للفروع» "
+    ("السلفة العابرة للفروع", "لو فرع الصرف مختلف عن فرع الموظف، القيد بيتعلم تلقائيًا «عابرة للفروع» "
                               "عشان التسوية بين الفروع تبقى واضحة."),
-    ("السلفة المرحلة", "سلفة من شهر سابق لسه ما اتخصمتش: سجّلها بنوع «سلفة مرحلة» وهتتخصم من صافي الشهر الحالي."),
-    ("تنبيهات", "صافي سالب، أو سلف عدّت نسبة التحذير من الأساسي (قابلة للتعديل في الإعدادات) — بتظهر في عمود التنبيه."),
-    ("شهر جديد", "غيّر «فترة المرتبات» في شيت «إعدادات» لشهر جديد (YYYY-MM)، عدّل أيام العمل/المكافآت/الأوفرتايم، "
-                 "وسجّل قيود الشهر بتاريخها — الكشف يحسب قيود الفترة المختارة فقط."),
+    ("السلفة المرحلة", "سلفة من شهر سابق لسه ما اتخصمتش: سجلها بنوع «سلفة مرحلة» وهتتخصم من صافي الشهر الحالي."),
+    ("تنبيهات", "صافي سالب، أو سلف عدت نسبة التحذير من الأساسي (قابلة للتعديل في الإعدادات) — بتظهر في عمود التنبيه."),
+    ("شهر جديد", "غير «فترة المرتبات» في شيت «إعدادات» لشهر جديد (YYYY-MM)، عدل أيام العمل/المكافآت/الأوفرتايم، "
+                 "وسجل قيود الشهر بتاريخها — الكشف يحسب قيود الفترة المختارة فقط."),
+    ("v4 اعتماد فترة ومقارنة وتحويل بنكي (2026-12-28)", "في تطبيق الويب: تجهيز ثم مراجعة ثم اعتماد باسم مختلف عن المعد ثم قفل يمنع التعديل، وفتح القفل بسبب في سجل تدقيق. شيت مقارنة الفترات يقارن الحالي بالسابق ويعلم التغير فوق الحد مع سبب، وشيت تحويل بنكي يبين الجاهز والاستثناءات وفحص الاجمالي. ملف Excel لا يفرض القفل بنفسه، القفل الفعلي في تطبيق الويب."),
     ("v3 طلبات سلف واسترداد (2026-12-27)", "طلب باعتماد مدير ثم مالية باسمين مختلفين وصرف منفصل وجدول اقساط وحارس صافي بسياسة داخلية قابلة للتعديل. النسب ليست حكما قانونيا."),
     ("v2 للاستخدام الفعلي (2026-12-27)", "حالة اعتماد لكل قيد (معتمدة/بانتظار الاعتماد/مرفوضة — المعتمدة فقط تُخصم)، "
                  "نوع فرعي (غياب/تأخير/جزاء/سلفة طارئة)، وفترة مرتبات. في تطبيق الويب: بداية فارغة أو SAMPLE اختياري، "
                  "استيراد Excel/CSV بمعاينة وأخطاء مرقمة، نسخة JSON احتياطية، دليل استخدام، قسائم جماعية وكشف موظف."),
     ("بياناتك الفعلية", "امسح صفوف SAMPLE الصفرا وابدأ ببياناتك، أو استخدم تطبيق الويب من الرابط الحي. "
-                 "البيانات المحلية في المتصفح غير مضمونة الحفظ — نزّل نسخة JSON بانتظام."),
+                 "البيانات المحلية في المتصفح غير مضمونة الحفظ — نزل نسخة JSON بانتظام."),
     ("المصمم", "أحمد عزت أحمد — محاسب (تقارير مالية وتسوية إيرادات وأنظمة Excel) — Cairo & Remote."),
 ]
 r = 3
@@ -180,7 +181,7 @@ put(ws, 3, 2, STANDARD_DAYS, fill=YELLOW, fmt='0.00', align=CENTER)
 put(ws, 3, 3, "الأساسي المتناسب = الأساسي × أيام العمل ÷ هذا الرقم.")
 put(ws, 4, 1, "نسبة تحذير السلف من المرتب الأساسي (%)", font=BOLD)
 put(ws, 4, 2, ADVANCE_WARN_PCT, fill=YELLOW, fmt='0.00', align=CENTER)
-put(ws, 4, 3, "لو سلف الموظف عدّت النسبة دي من أساسيه بيظهر تنبيه في كشف المرتبات.")
+put(ws, 4, 3, "لو سلف الموظف عدت النسبة دي من أساسيه بيظهر تنبيه في كشف المرتبات.")
 put(ws, 5, 1, "فترة المرتبات (YYYY-MM)", font=BOLD)
 put(ws, 5, 2, "2026-12", fill=YELLOW, align=CENTER)
 put(ws, 5, 3, "الكشف يحسب القيود المعتمدة في هذه الفترة فقط (الفترة تُشتق من تاريخ القيد).")
@@ -193,8 +194,23 @@ put(ws, 7, 3, "الاسترداد المسموح لا ينزل بالصافي ت
 put(ws, 8, 1, "حد طلب السلفة من الاساسي (%) سياسة داخلية", font=BOLD)
 put(ws, 8, 2, 100, fill=YELLOW, fmt='0.00', align=CENTER)
 put(ws, 8, 3, "تنبيه عند تجاوز الطلب مع السلف المفتوحة للحد ده. ليست نسبا قانونية.")
-note_row(ws, 10, 3, "دي افتراضات تشغيلية بتاعتك — غيّرها وهتتطبق على كل المعادلات فورًا.")
-note_row(ws, 11, 3, DISCLAIMER, font=Font(name="Calibri", size=11, bold=True, color="B3261E"))
+put(ws, 9, 1, "حد تعليم تغير الصافي عن الفترة السابقة (%)", font=BOLD)
+put(ws, 9, 2, 10, fill=YELLOW, fmt='0.00', align=CENTER)
+put(ws, 9, 3, "شيت مقارنة الفترات يعلم اي موظف او فرع تغير صافيه فوق النسبة دي ويحتاج سبب مكتوب.")
+put(ws, 10, 1, "حالة اعتماد الفترة (مسودة/تجهيز/مراجعة/معتمدة/مقفلة)", font=BOLD)
+put(ws, 10, 2, "مسودة", fill=YELLOW, align=CENTER)
+put(ws, 10, 3, "تسجيل يدوي في Excel. القفل الفعلي ومنع التعديل وسجل التدقيق في تطبيق الويب.")
+put(ws, 11, 1, "المعد", font=BOLD)
+put(ws, 11, 2, None, fill=YELLOW, align=CENTER)
+put(ws, 11, 3, "اسم من جهز كشف الفترة.")
+put(ws, 12, 1, "المعتمد (مختلف عن المعد)", font=BOLD)
+put(ws, 12, 2, None, fill=YELLOW, align=CENTER)
+put(ws, 12, 3, "اسم من اعتمد الفترة، ولازم يختلف عن المعد.")
+put(ws, 13, 1, "سبب فتح القفل ان وجد", font=BOLD)
+put(ws, 13, 2, None, fill=YELLOW, align=CENTER)
+put(ws, 13, 3, "اكتب سبب فتح القفل هنا للتوثيق، والسجل الكامل في تطبيق الويب.")
+note_row(ws, 15, 3, "دي افتراضات تشغيلية بتاعتك — غيرها وهتتطبق على كل المعادلات فورًا.")
+note_row(ws, 16, 3, DISCLAIMER, font=Font(name="Calibri", size=11, bold=True, color="B3261E"))
 ws.freeze_panes = "A3"
 ws.sheet_properties.tabColor = GOLD
 STD = "إعدادات!$B$3"      # standard days
@@ -202,23 +218,25 @@ WARN = "إعدادات!$B$4"     # advance warning %
 PERIOD = "إعدادات!$B$5"   # payroll period YYYY-MM
 CAP = "إعدادات!$B$6"
 FLOOR = "إعدادات!$B$7"
+VARTH = "إعدادات!$B$9"
 
 # ------------------------------------------------------------------ موظفون
-ws = sheet(wb, "موظفون", [10, 22, 18, 18, 26, 16, 13, 14, 14])
-title_row(ws, 1, 9, "سجل الموظفين — أسماء ومرتبات خيالية SAMPLE (الأصفر إدخال)")
+ws = sheet(wb, "موظفون", [10, 22, 18, 18, 26, 16, 13, 14, 14, 18, 24])
+title_row(ws, 1, 11, "سجل الموظفين — أسماء ومرتبات خيالية SAMPLE (الأصفر إدخال)")
 header_row(ws, 2, ["الكود", "الاسم (SAMPLE)", "الفرع", "القسم", "الوظيفة",
-                   "الأساسي الشهري", "أيام العمل", "مكافأة", "أوفرتايم"])
+                   "الأساسي الشهري", "أيام العمل", "مكافأة", "أوفرتايم",
+                   "اسم البنك (اختياري)", "رقم الحساب او IBAN (اختياري)"])
 for i in range(EMP_ROWS):
     r = 3 + i
-    vals = EMPLOYEES[i] if i < len(EMPLOYEES) else ("", "", "", "", "", "", "", "", "")
+    vals = EMPLOYEES[i] if i < len(EMPLOYEES) else ("",) * 11
     for c, v in enumerate(vals, 1):
         fmt = MONEY if c in (6, 8, 9) else ('0.00' if c == 7 else None)
         put(ws, r, c, v if v != "" else None, fill=YELLOW, fmt=fmt,
             align=CENTER if c in (1, 7) else RIGHT)
-ws.auto_filter.ref = f"A2:I{2 + EMP_ROWS}"
+ws.auto_filter.ref = f"A2:K{2 + EMP_ROWS}"
 ws.freeze_panes = "A3"
 ws.print_title_rows = "1:2"
-note_row(ws, 3 + EMP_ROWS + 1, 9, "صفوف صفرا فاضية جاهزة لموظفين إضافيين — املأ الكود والبيانات وهتظهر في كشف المرتبات تلقائيًا.")
+note_row(ws, 3 + EMP_ROWS + 1, 11, "صفوف صفرا فاضية جاهزة لموظفين إضافيين — املأ الكود والبيانات وهتظهر في كشف المرتبات تلقائيًا.")
 ws.sheet_properties.tabColor = PLUM
 
 # ------------------------------------------------------------- سلف وخصومات
@@ -259,7 +277,7 @@ ws.auto_filter.ref = f"A2:L{LED_LAST}"
 ws.freeze_panes = "A3"
 ws.print_title_rows = "1:2"
 note_row(ws, tr + 2, 12, "النوع: سلفة / خصم / سلفة مرحلة. الحالة: معتمدة تُخصم، بانتظار الاعتماد/مرفوضة لا تُخصم. لو فرع الصرف غير فرع الموظف "
-                        "القيد بيتعلّم «عابرة للفروع» للتسوية بين الفروع.")
+                        "القيد بيتعلم «عابرة للفروع» للتسوية بين الفروع.")
 ws.sheet_properties.tabColor = BURGUNDY
 
 # --------------------------------------------------------------- كشف مرتبات
@@ -291,7 +309,7 @@ for i in range(EMP_ROWS):
     put(ws, r, 15, f'={guard}ROUND($J{r}-$N{r},2))', fill=BLUE, fmt=MONEY, font=BOLD)
     put(ws, r, 16,
         f'={guard}IF($O{r}<0,"⛔ صافي سالب — راجع السلف قبل الصرف",'
-        f'IF($K{r}>$E{r}*{WARN}/100,"⚠ السلف عدّت حد التحذير","✓ سليم")))',
+        f'IF($K{r}>$E{r}*{WARN}/100,"⚠ السلف عدت حد التحذير","✓ سليم")))',
         fill=BLUE)
 PAY_LAST = 2 + EMP_ROWS
 tr = PAY_LAST + 1
@@ -377,6 +395,118 @@ ws.auto_filter.ref="A2:O22"; ws.freeze_panes="A3"; ws.print_title_rows="1:2"
 note_row(ws,24,15,"حارس الصافي سياسة داخلية قابلة للتعديل من الاعدادات وليس حسابا قانونيا. المسموح يطبق كقيد سلفة معتمد في تطبيق الويب والمرحل يبقى في الجدول.")
 ws.sheet_properties.tabColor=BURGUNDY
 
+
+# ------------------------------------------------- مقارنة الفترات v4
+# Previous-period SAMPLE inputs derived from current SAMPLE with small shifts;
+# yellow = previous inputs the user overwrites, blue = live current/change.
+_prev = {}
+for _e in EMPLOYEES:
+    _gross = round(_e[5] * _e[6] / STANDARD_DAYS, 2) + _e[7] + _e[8]
+    _adv = sum(x[3] for x in ENTRIES if x[1] == _e[0] and x[2] == "سلفة")
+    _ded = sum(x[3] for x in ENTRIES if x[1] == _e[0] and x[2] != "سلفة")
+    _pg, _pa, _pd = round(_gross * 0.96, 2), round(_adv * 0.8, 2), round(_ded * 0.9, 2)
+    _prev[_e[0]] = (_pg, _pa, _pd, round(_pg - _pa - _pd, 2))
+ws = sheet(wb, "مقارنة الفترات",
+           [10, 20, 16, 14, 12, 16, 14, 14, 12, 16, 14, 13, 13, 13, 13, 13, 22, 30])
+title_row(ws, 1, 18, "مقارنة الفترة الحالية بالسابقة v4 — SAMPLE (اصفر = سابق يدخل يدويا، ازرق = معادلة)")
+header_row(ws, 2, ["الكود", "الاسم", "الفرع", "اجمالي حالي", "سلف حالية",
+                   "خصومات ومرحلة حالية", "صافي حالي", "اجمالي سابق", "سلف سابقة",
+                   "خصومات ومرحلة سابقة", "صافي سابق", "تغير الاجمالي", "تغير السلف",
+                   "تغير الخصومات", "تغير الصافي", "تغير الصافي %", "تعليم", "سبب التغير"])
+for i in range(EMP_ROWS):
+    r = 3 + i
+    guard = f'IF({PAY}!$A{r}="","",'
+    put(ws, r, 1, f'={guard}{PAY}!$A{r})', fill=BLUE, align=CENTER)
+    put(ws, r, 2, f'={guard}{PAY}!$B{r})', fill=BLUE)
+    put(ws, r, 3, f'={guard}{PAY}!$C{r})', fill=BLUE)
+    put(ws, r, 4, f'={guard}{PAY}!$J{r})', fill=BLUE, fmt=MONEY)
+    put(ws, r, 5, f'={guard}{PAY}!$K{r})', fill=BLUE, fmt=MONEY)
+    put(ws, r, 6, f'={guard}ROUND({PAY}!$L{r}+{PAY}!$M{r},2))', fill=BLUE, fmt=MONEY)
+    put(ws, r, 7, f'={guard}{PAY}!$O{r})', fill=BLUE, fmt=MONEY, font=BOLD)
+    pv = _prev[EMPLOYEES[i][0]] if i < len(EMPLOYEES) else ("", "", "", "")
+    for c, v in enumerate(pv, 8):
+        put(ws, r, c, v if v != "" else None, fill=YELLOW, fmt=MONEY)
+    put(ws, r, 12, f'={guard}ROUND($D{r}-$H{r},2))', fill=BLUE, fmt=MONEY)
+    put(ws, r, 13, f'={guard}ROUND($E{r}-$I{r},2))', fill=BLUE, fmt=MONEY)
+    put(ws, r, 14, f'={guard}ROUND($F{r}-$J{r},2))', fill=BLUE, fmt=MONEY)
+    put(ws, r, 15, f'={guard}ROUND($G{r}-$K{r},2))', fill=BLUE, fmt=MONEY, font=BOLD)
+    put(ws, r, 16, f'={guard}IF($K{r}=0,"",$O{r}/ABS($K{r})))', fill=BLUE, fmt='0.00%', align=CENTER)
+    put(ws, r, 17, f'={guard}IF(OR(AND($K{r}=0,$G{r}<>0),'
+                   f'AND($K{r}<>0,ABS($O{r}/ABS($K{r}))>{VARTH}/100)),'
+                   f'"⚠ فوق الحد — اكتب السبب","✓ ضمن الحد"))', fill=BLUE, align=CENTER)
+    put(ws, r, 18, None, fill=YELLOW)
+VAR_LAST = 2 + EMP_ROWS
+tr = VAR_LAST + 1
+put(ws, tr, 2, "الاجمالي", fill=TOTAL_FILL, font=BOLD)
+for col in (4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15):
+    L = get_column_letter(col)
+    put(ws, tr, col, f"=SUM({L}3:{L}{VAR_LAST})", fill=BLUE, fmt=MONEY, font=BOLD)
+VAR_TOTAL_ROW = tr
+r = tr + 2
+header_row(ws, r, ["الفرع", "", "", "اجمالي حالي", "سلف حالية", "خصومات ومرحلة حالية",
+                   "صافي حالي", "", "", "", "صافي سابق", "", "", "", "تغير الصافي",
+                   "تغير الصافي %", "تعليم", "سبب التغير"])
+r += 1
+VAR = "'مقارنة الفترات'"
+for b in BRANCHES:
+    put(ws, r, 1, b, font=BOLD)
+    for col, src in ((4, "D"), (5, "E"), (6, "F"), (7, "G"), (11, "K")):
+        put(ws, r, col, f'=SUMIFS({VAR}!${src}$3:${src}${VAR_LAST},'
+                        f'{VAR}!$C$3:$C${VAR_LAST},$A{r})', fill=BLUE, fmt=MONEY)
+    put(ws, r, 15, f"=ROUND($G{r}-$K{r},2)", fill=BLUE, fmt=MONEY, font=BOLD)
+    put(ws, r, 16, f'=IF($K{r}=0,"",$O{r}/ABS($K{r}))', fill=BLUE, fmt='0.00%', align=CENTER)
+    put(ws, r, 17, f'=IF(OR(AND($K{r}=0,$G{r}<>0),'
+                   f'AND($K{r}<>0,ABS($O{r}/ABS($K{r}))>{VARTH}/100)),'
+                   f'"⚠ فوق الحد — اكتب السبب","✓ ضمن الحد")', fill=BLUE, align=CENTER)
+    put(ws, r, 18, None, fill=YELLOW)
+    r += 1
+ws.auto_filter.ref = f"A2:R{VAR_LAST}"
+ws.freeze_panes = "D3"
+ws.print_title_rows = "1:2"
+note_row(ws, r + 1, 18, "الخصومات تشمل الخصومات والسلف المرحلة. حد التعليم من شيت الاعدادات. "
+                        "اكتب سبب كل تغير معلم قبل اعتماد الفترة. ارقام الفترة السابقة SAMPLE وتستبدل ببياناتك.")
+ws.sheet_properties.tabColor = BURGUNDY
+
+# ------------------------------------------------------ تحويل بنكي v4
+ws = sheet(wb, "تحويل بنكي", [10, 20, 18, 26, 14, 16, 34, 12, 26])
+title_row(ws, 1, 9, "ملف التحويل البنكي v4 — SAMPLE (يصدر من التطبيق لفترة معتمدة او مقفلة فقط)")
+header_row(ws, 2, ["الكود", "الاسم", "اسم البنك", "رقم الحساب او IBAN", "الصافي",
+                   "قيمة التحويل", "استثناء", "الفترة", "المرجع"])
+for i in range(EMP_ROWS):
+    r = 3 + i
+    guard = f'IF(موظفون!$A{r}="","",'
+    put(ws, r, 1, f'={guard}موظفون!$A{r})', fill=BLUE, align=CENTER)
+    put(ws, r, 2, f'={guard}موظفون!$B{r})', fill=BLUE)
+    put(ws, r, 3, f'={guard}موظفون!$J{r})', fill=BLUE)
+    put(ws, r, 4, f'={guard}موظفون!$K{r})', fill=BLUE)
+    put(ws, r, 5, f'={guard}{PAY}!$O{r})', fill=BLUE, fmt=MONEY)
+    put(ws, r, 6, f'={guard}IF(OR($D{r}="",$E{r}<=0),0,$E{r}))', fill=BLUE, fmt=MONEY, font=BOLD)
+    put(ws, r, 7, f'={guard}IF($D{r}="","بيانات بنكية ناقصة: رقم الحساب او IBAN غير مسجل",'
+                   f'IF($E{r}<=0,"الصافي صفر او سالب ولا يصلح للتحويل","")))', fill=BLUE)
+    put(ws, r, 8, f'={guard}{PERIOD})', fill=BLUE, align=CENTER)
+    put(ws, r, 9, f'={guard}"PAYROLL-"&{PERIOD}&"-"&$A{r})', fill=BLUE)
+BANK_LAST = 2 + EMP_ROWS
+tr = BANK_LAST + 1
+put(ws, tr, 2, "اجمالي التحويل", fill=TOTAL_FILL, font=BOLD)
+put(ws, tr, 5, f"=SUM(E3:E{BANK_LAST})", fill=BLUE, fmt=MONEY, font=BOLD)
+put(ws, tr, 6, f"=SUM(F3:F{BANK_LAST})", fill=BLUE, fmt=MONEY, font=BOLD)
+BANK_TOTAL_ROW = tr
+put(ws, tr + 1, 2, "اجمالي الاستثناءات", fill=TOTAL_FILL, font=BOLD)
+put(ws, tr + 1, 5, f'=SUMPRODUCT(--($G$3:$G${BANK_LAST}<>""),$E$3:$E${BANK_LAST})',
+    fill=BLUE, fmt=MONEY, font=BOLD)
+BANK_EXC_ROW = tr + 1
+put(ws, tr + 2, 2, "فرق الفحص (تحويل + استثناءات - صافي الكشف)", fill=TOTAL_FILL, font=BOLD)
+put(ws, tr + 2, 5, f"=ROUND($F{BANK_TOTAL_ROW}+$E{BANK_EXC_ROW}-$E{BANK_TOTAL_ROW},2)",
+    fill=BLUE, fmt=MONEY, font=BOLD)
+BANK_CHECK_ROW = tr + 2
+ws.auto_filter.ref = f"A2:I{BANK_LAST}"
+ws.freeze_panes = "C3"
+ws.print_title_rows = "1:2"
+note_row(ws, tr + 4, 9, "الاستثناءات لا تحذف بصمت: من بدون حساب او صافي صفر او سالب يظهر بسبب. "
+                        "صيغة CSV في تطبيق الويب عامة، راجع متطلبات بنكك قبل الرفع. "
+                        "حالة الفترة في الاعدادات تسجيل يدوي هنا والقفل الفعلي في التطبيق.")
+ws.sheet_properties.tabColor = GOLD
+
 # ----------------------------------------------------------------- فحوصات
 ws = sheet(wb, "فحوصات", [58, 20, 22])
 title_row(ws, 1, 3, "فحوصات التوازن — الفرق لازم يساوي صفر قبل اعتماد الكشف")
@@ -401,6 +531,11 @@ checks = [
      f'{LED}!F3:F{LED_LAST},"معتمدة",{LED}!K3:K{LED_LAST},{PERIOD})-{PAY}!M{T}'),
     ("مبلغ طلبات مصروفة − مسدد − متبقي = صفر",
      "=SUMIFS('طلبات سلف واسترداد'!C3:C22,'طلبات سلف واسترداد'!D3:D22,\"مصروفة\")-SUMIFS('طلبات سلف واسترداد'!K3:K22,'طلبات سلف واسترداد'!D3:D22,\"مصروفة\")-SUMIFS('طلبات سلف واسترداد'!L3:L22,'طلبات سلف واسترداد'!D3:D22,\"مصروفة\")"),
+    ("تحويل بنكي + استثناءات − صافي الكشف = صفر",
+     f"='تحويل بنكي'!E{BANK_CHECK_ROW}"),
+    ("تغير صافي المقارنة − (صافي حالي − صافي سابق) = صفر",
+     f"='مقارنة الفترات'!O{VAR_TOTAL_ROW}-('مقارنة الفترات'!G{VAR_TOTAL_ROW}"
+     f"-'مقارنة الفترات'!K{VAR_TOTAL_ROW})"),
     ("عدد موظفين الفروع − عدد موظفين الكشف = صفر",
      f"='ملخص فروع'!B{branch_total_row}-SUMPRODUCT(--({PAY}!A3:A{PAY_LAST}<>\"\"))"),
 ]
@@ -421,7 +556,7 @@ ws.freeze_panes = "A3"
 ws.sheet_properties.tabColor = "2E7D5B"
 
 wb.properties.creator = "Ahmed Ezzat Ahmed"
-wb.properties.title = "PayrollDesk v3 — Payroll, Advances & Deductions Control"
+wb.properties.title = "PayrollDesk v4 — Payroll, Advances & Deductions Control"
 wb.properties.description = ("Fictional SAMPLE payroll/advances workbook. Editable assumptions; "
                              "does not calculate statutory taxes or social insurance.")
 wb.active = wb["شرح"]

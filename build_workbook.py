@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-PayrollDesk v2 — Payroll, Advances & Deductions Control (real-use, SAMPLE seed)
+PayrollDesk v3 — Payroll, Advances & Deductions Control (real-use, SAMPLE seed)
 Standalone openpyxl builder for payroll-advances-control.xlsx
 
 Usage:  python3 build_workbook.py [output.xlsx]
@@ -154,6 +154,7 @@ rows = [
     ("تنبيهات", "صافي سالب، أو سلف عدّت نسبة التحذير من الأساسي (قابلة للتعديل في الإعدادات) — بتظهر في عمود التنبيه."),
     ("شهر جديد", "غيّر «فترة المرتبات» في شيت «إعدادات» لشهر جديد (YYYY-MM)، عدّل أيام العمل/المكافآت/الأوفرتايم، "
                  "وسجّل قيود الشهر بتاريخها — الكشف يحسب قيود الفترة المختارة فقط."),
+    ("v3 طلبات سلف واسترداد (2026-12-27)", "طلب باعتماد مدير ثم مالية باسمين مختلفين وصرف منفصل وجدول اقساط وحارس صافي بسياسة داخلية قابلة للتعديل. النسب ليست حكما قانونيا."),
     ("v2 للاستخدام الفعلي (2026-12-27)", "حالة اعتماد لكل قيد (معتمدة/بانتظار الاعتماد/مرفوضة — المعتمدة فقط تُخصم)، "
                  "نوع فرعي (غياب/تأخير/جزاء/سلفة طارئة)، وفترة مرتبات. في تطبيق الويب: بداية فارغة أو SAMPLE اختياري، "
                  "استيراد Excel/CSV بمعاينة وأخطاء مرقمة، نسخة JSON احتياطية، دليل استخدام، قسائم جماعية وكشف موظف."),
@@ -183,13 +184,24 @@ put(ws, 4, 3, "لو سلف الموظف عدّت النسبة دي من أساس
 put(ws, 5, 1, "فترة المرتبات (YYYY-MM)", font=BOLD)
 put(ws, 5, 2, "2026-12", fill=YELLOW, align=CENTER)
 put(ws, 5, 3, "الكشف يحسب القيود المعتمدة في هذه الفترة فقط (الفترة تُشتق من تاريخ القيد).")
-note_row(ws, 7, 3, "دي افتراضات تشغيلية بتاعتك — غيّرها وهتتطبق على كل المعادلات فورًا.")
-note_row(ws, 8, 3, DISCLAIMER, font=Font(name="Calibri", size=11, bold=True, color="B3261E"))
+put(ws, 6, 1, "سقف استرداد السلفة من الاساسي شهريا (%) سياسة داخلية", font=BOLD)
+put(ws, 6, 2, 50, fill=YELLOW, fmt='0.00', align=CENTER)
+put(ws, 6, 3, "حارس الصافي لا يسمح باسترداد شهري فوق النسبة دي من الاساسي.")
+put(ws, 7, 1, "الحد الادنى للصافي من الاجمالي (%) سياسة داخلية", font=BOLD)
+put(ws, 7, 2, 20, fill=YELLOW, fmt='0.00', align=CENTER)
+put(ws, 7, 3, "الاسترداد المسموح لا ينزل بالصافي تحت النسبة دي من الاجمالي، والباقي مرحل.")
+put(ws, 8, 1, "حد طلب السلفة من الاساسي (%) سياسة داخلية", font=BOLD)
+put(ws, 8, 2, 100, fill=YELLOW, fmt='0.00', align=CENTER)
+put(ws, 8, 3, "تنبيه عند تجاوز الطلب مع السلف المفتوحة للحد ده. ليست نسبا قانونية.")
+note_row(ws, 10, 3, "دي افتراضات تشغيلية بتاعتك — غيّرها وهتتطبق على كل المعادلات فورًا.")
+note_row(ws, 11, 3, DISCLAIMER, font=Font(name="Calibri", size=11, bold=True, color="B3261E"))
 ws.freeze_panes = "A3"
 ws.sheet_properties.tabColor = GOLD
 STD = "إعدادات!$B$3"      # standard days
 WARN = "إعدادات!$B$4"     # advance warning %
 PERIOD = "إعدادات!$B$5"   # payroll period YYYY-MM
+CAP = "إعدادات!$B$6"
+FLOOR = "إعدادات!$B$7"
 
 # ------------------------------------------------------------------ موظفون
 ws = sheet(wb, "موظفون", [10, 22, 18, 18, 26, 16, 13, 14, 14])
@@ -344,6 +356,27 @@ ws.print_title_rows = "1:2"
 note_row(ws, r + 2, 8, "مجموع الفروع ومجموع الأقسام لازم يساووا إجمالي كشف المرتبات — الفروق في شيت «فحوصات».")
 ws.sheet_properties.tabColor = PLUM
 
+
+# ------------------------------------------------------- طلبات سلف واسترداد v3
+ws = sheet(wb, "طلبات سلف واسترداد", [11,20,14,20,16,16,16,14,14,14,14,14,14,14,14])
+title_row(ws, 1, 15, "طلبات السلف وجدول الاسترداد وحارس الصافي v3 — SAMPLE وسياسة داخلية قابلة للتعديل")
+header_row(ws, 2, ["كود الموظف","الاسم","مبلغ السلفة","الحالة","مقدم الطلب","اعتماد المدير",
+                   "اعتماد المالية","بداية الاسترداد","عدد الاقساط","القسط الشهري","المسدد",
+                   "المتبقي","مستحق الفترة","مسموح الحارس","مرحل"])
+ADV_ROWS=[("E01","كريم سامي",6000,"مصروفة","كريم سامي","مدير SAMPLE","مالية SAMPLE","2027-01",3,2000,0),
+          ("E07","طارق حسن",9000,"بانتظار المدير","طارق حسن","","","2027-01",6,1500,0)]
+for i in range(20):
+    r=3+i; vals=ADV_ROWS[i] if i<len(ADV_ROWS) else ("",)*11
+    for c,v in enumerate(vals,1):
+        put(ws,r,c,v if v!="" else None,fill=YELLOW,fmt=MONEY if c in (3,10,11) else None,align=CENTER if c in (1,8,9) else RIGHT)
+    put(ws,r,12,f'=IF($A{r}="","",ROUND($C{r}-$K{r},2))',fill=BLUE,fmt=MONEY)
+    put(ws,r,13,f'=IF($A{r}="","",IF(AND($D{r}="مصروفة",$H{r}<={PERIOD}),MIN($L{r},$J{r}),0))',fill=BLUE,fmt=MONEY)
+    put(ws,r,14,f'=IF($A{r}="","",ROUND(MAX(0,MIN($M{r},INDEX(موظفون!$F$3:$F${EMP_LAST},MATCH($A{r},موظفون!$A$3:$A${EMP_LAST},0))*{CAP}/100,INDEX({PAY}!$J$3:$J${PAY_LAST},MATCH($A{r},{PAY}!$A$3:$A${PAY_LAST},0))-INDEX({PAY}!$N$3:$N${PAY_LAST},MATCH($A{r},{PAY}!$A$3:$A${PAY_LAST},0))-INDEX({PAY}!$J$3:$J${PAY_LAST},MATCH($A{r},{PAY}!$A$3:$A${PAY_LAST},0))*{FLOOR}/100)),2))',fill=BLUE,fmt=MONEY)
+    put(ws,r,15,f'=IF($A{r}="","",ROUND($M{r}-$N{r},2))',fill=BLUE,fmt=MONEY)
+ws.auto_filter.ref="A2:O22"; ws.freeze_panes="A3"; ws.print_title_rows="1:2"
+note_row(ws,24,15,"حارس الصافي سياسة داخلية قابلة للتعديل من الاعدادات وليس حسابا قانونيا. المسموح يطبق كقيد سلفة معتمد في تطبيق الويب والمرحل يبقى في الجدول.")
+ws.sheet_properties.tabColor=BURGUNDY
+
 # ----------------------------------------------------------------- فحوصات
 ws = sheet(wb, "فحوصات", [58, 20, 22])
 title_row(ws, 1, 3, "فحوصات التوازن — الفرق لازم يساوي صفر قبل اعتماد الكشف")
@@ -366,6 +399,8 @@ checks = [
     ("السلف المرحلة في السجل − المرحلة في الكشف = صفر",
      f'=SUMIFS({LED}!G3:G{LED_LAST},{LED}!D3:D{LED_LAST},"سلفة مرحلة",'
      f'{LED}!F3:F{LED_LAST},"معتمدة",{LED}!K3:K{LED_LAST},{PERIOD})-{PAY}!M{T}'),
+    ("مبلغ طلبات مصروفة − مسدد − متبقي = صفر",
+     "=SUMIFS('طلبات سلف واسترداد'!C3:C22,'طلبات سلف واسترداد'!D3:D22,\"مصروفة\")-SUMIFS('طلبات سلف واسترداد'!K3:K22,'طلبات سلف واسترداد'!D3:D22,\"مصروفة\")-SUMIFS('طلبات سلف واسترداد'!L3:L22,'طلبات سلف واسترداد'!D3:D22,\"مصروفة\")"),
     ("عدد موظفين الفروع − عدد موظفين الكشف = صفر",
      f"='ملخص فروع'!B{branch_total_row}-SUMPRODUCT(--({PAY}!A3:A{PAY_LAST}<>\"\"))"),
 ]
@@ -386,7 +421,7 @@ ws.freeze_panes = "A3"
 ws.sheet_properties.tabColor = "2E7D5B"
 
 wb.properties.creator = "Ahmed Ezzat Ahmed"
-wb.properties.title = "PayrollDesk v2 — Payroll, Advances & Deductions Control"
+wb.properties.title = "PayrollDesk v3 — Payroll, Advances & Deductions Control"
 wb.properties.description = ("Fictional SAMPLE payroll/advances workbook. Editable assumptions; "
                              "does not calculate statutory taxes or social insurance.")
 wb.active = wb["شرح"]

@@ -1,27 +1,29 @@
-﻿record_type,id,code,name,branch,department,job,base_salary,work_days,bonus,overtime,employee_code,entry_type,subtype,status,amount,branch_taken,date,period,note,sample
-employee,e1,E01,كريم سامي,الفرع الرئيسي,التشغيل,مشرف تشغيل,14000,30,1000,600,,,,,,,,2026-12,,SAMPLE
-employee,e2,E02,منى خالد,الفرع الرئيسي,المبيعات,مسؤول مبيعات,11000,28,1500,0,,,,,,,,2026-12,,SAMPLE
-employee,e3,E03,عمر فاروق,الفرع الرئيسي,الإدارة,محاسب مساعد,12000,30,0,400,,,,,,,,2026-12,,SAMPLE
-employee,e4,E04,سارة نبيل,الفرع الرئيسي,الخدمات المساندة,مسؤول خدمة عملاء,9000,26,500,300,,,,,,,,2026-12,,SAMPLE
-employee,e5,E05,يوسف عادل,فرع الشمال,التشغيل,فني تشغيل,10000,30,800,900,,,,,,,,2026-12,,SAMPLE
-employee,e6,E06,هبة مصطفى,فرع الشمال,المبيعات,مسؤول مبيعات,10500,29,1200,0,,,,,,,,2026-12,,SAMPLE
-employee,e7,E07,طارق حسن,فرع الشمال,التشغيل,عامل تشغيل,7500,24,0,500,,,,,,,,2026-12,,SAMPLE
-employee,e8,E08,ندى وليد,فرع الشمال,الإدارة,إداري,9500,30,600,0,,,,,,,,2026-12,,SAMPLE
-employee,e9,E09,محمود رجب,فرع الجنوب,التشغيل,مشرف وردية,13000,30,1000,700,,,,,,,,2026-12,,SAMPLE
-employee,e10,E10,ريم أشرف,فرع الجنوب,المبيعات,مسؤول مبيعات,10800,27,900,200,,,,,,,,2026-12,,SAMPLE
-employee,e11,E11,خالد منصور,فرع الجنوب,الخدمات المساندة,أمين مخزن,8500,30,0,350,,,,,,,,2026-12,,SAMPLE
-employee,e12,E12,دينا سمير,فرع الجنوب,الإدارة,مسؤول موارد بشرية مساعد,11500,25,700,0,,,,,,,,2026-12,,SAMPLE
-entry,n1,,,,,,,,,,E01,advance,,approved,4000,الفرع الرئيسي,2026-12-05,2026-12,سلفة شهرية SAMPLE,SAMPLE
-entry,n2,,,,,,,,,,E02,advance,,approved,3000,فرع الشمال,2026-12-07,2026-12,سلفة من فرع آخر SAMPLE,SAMPLE
-entry,n3,,,,,,,,,,E03,deduction,,approved,250,الفرع الرئيسي,2026-12-10,2026-12,خصم إداري SAMPLE,SAMPLE
-entry,n4,,,,,,,,,,E04,carried,,approved,1200,الفرع الرئيسي,2026-12-01,2026-12,سلفة مرحلة من شهر سابق SAMPLE,SAMPLE
-entry,n5,,,,,,,,,,E05,advance,,approved,3500,فرع الشمال,2026-12-06,2026-12,سلفة SAMPLE,SAMPLE
-entry,n6,,,,,,,,,,E06,advance,,approved,2000,فرع الجنوب,2026-12-08,2026-12,سلفة من فرع آخر SAMPLE,SAMPLE
-entry,n7,,,,,,,,,,E07,advance,,approved,7000,فرع الشمال,2026-12-04,2026-12,سلفة كبيرة — مثال تنبيه SAMPLE,SAMPLE
-entry,n8,,,,,,,,,,E07,deduction,,approved,300,فرع الشمال,2026-12-12,2026-12,خصم SAMPLE,SAMPLE
-entry,n9,,,,,,,,,,E08,carried,,approved,900,فرع الشمال,2026-12-01,2026-12,سلفة مرحلة SAMPLE,SAMPLE
-entry,n10,,,,,,,,,,E09,advance,,approved,5000,فرع الجنوب,2026-12-09,2026-12,سلفة SAMPLE,SAMPLE
-entry,n11,,,,,,,,,,E10,advance,,approved,2500,الفرع الرئيسي,2026-12-11,2026-12,سلفة من فرع آخر SAMPLE,SAMPLE
-entry,n12,,,,,,,,,,E11,deduction,,approved,150,فرع الجنوب,2026-12-13,2026-12,خصم SAMPLE,SAMPLE
-entry,n13,,,,,,,,,,E12,advance,,approved,7000,فرع الجنوب,2026-12-03,2026-12,سلفة فوق حد التحذير SAMPLE,SAMPLE
-entry,n14,,,,,,,,,,E04,advance,,approved,5000,الفرع الرئيسي,2026-12-14,2026-12,سلفة SAMPLE,SAMPLE
+﻿record_type,id,code,name,branch,department,job,base_salary,work_days,bonus,overtime,employee_code,entry_type,subtype,status,amount,branch_taken,date,period,note,requester,reason,start_period,installments,monthly,manager_approver,finance_approver,reject_reason,sample
+employee,e1,E01,كريم سامي,الفرع الرئيسي,التشغيل,مشرف تشغيل,14000,30,1000,600,,,,,,,,2026-12,,,,,,,,,,SAMPLE
+employee,e2,E02,منى خالد,الفرع الرئيسي,المبيعات,مسؤول مبيعات,11000,28,1500,0,,,,,,,,2026-12,,,,,,,,,,SAMPLE
+employee,e3,E03,عمر فاروق,الفرع الرئيسي,الإدارة,محاسب مساعد,12000,30,0,400,,,,,,,,2026-12,,,,,,,,,,SAMPLE
+employee,e4,E04,سارة نبيل,الفرع الرئيسي,الخدمات المساندة,مسؤول خدمة عملاء,9000,26,500,300,,,,,,,,2026-12,,,,,,,,,,SAMPLE
+employee,e5,E05,يوسف عادل,فرع الشمال,التشغيل,فني تشغيل,10000,30,800,900,,,,,,,,2026-12,,,,,,,,,,SAMPLE
+employee,e6,E06,هبة مصطفى,فرع الشمال,المبيعات,مسؤول مبيعات,10500,29,1200,0,,,,,,,,2026-12,,,,,,,,,,SAMPLE
+employee,e7,E07,طارق حسن,فرع الشمال,التشغيل,عامل تشغيل,7500,24,0,500,,,,,,,,2026-12,,,,,,,,,,SAMPLE
+employee,e8,E08,ندى وليد,فرع الشمال,الإدارة,إداري,9500,30,600,0,,,,,,,,2026-12,,,,,,,,,,SAMPLE
+employee,e9,E09,محمود رجب,فرع الجنوب,التشغيل,مشرف وردية,13000,30,1000,700,,,,,,,,2026-12,,,,,,,,,,SAMPLE
+employee,e10,E10,ريم أشرف,فرع الجنوب,المبيعات,مسؤول مبيعات,10800,27,900,200,,,,,,,,2026-12,,,,,,,,,,SAMPLE
+employee,e11,E11,خالد منصور,فرع الجنوب,الخدمات المساندة,أمين مخزن,8500,30,0,350,,,,,,,,2026-12,,,,,,,,,,SAMPLE
+employee,e12,E12,دينا سمير,فرع الجنوب,الإدارة,مسؤول موارد بشرية مساعد,11500,25,700,0,,,,,,,,2026-12,,,,,,,,,,SAMPLE
+entry,n1,,,,,,,,,,E01,advance,,approved,4000,الفرع الرئيسي,2026-12-05,2026-12,سلفة شهرية SAMPLE,,,,,,,,,SAMPLE
+entry,n2,,,,,,,,,,E02,advance,,approved,3000,فرع الشمال,2026-12-07,2026-12,سلفة من فرع آخر SAMPLE,,,,,,,,,SAMPLE
+entry,n3,,,,,,,,,,E03,deduction,,approved,250,الفرع الرئيسي,2026-12-10,2026-12,خصم إداري SAMPLE,,,,,,,,,SAMPLE
+entry,n4,,,,,,,,,,E04,carried,,approved,1200,الفرع الرئيسي,2026-12-01,2026-12,سلفة مرحلة من شهر سابق SAMPLE,,,,,,,,,SAMPLE
+entry,n5,,,,,,,,,,E05,advance,,approved,3500,فرع الشمال,2026-12-06,2026-12,سلفة SAMPLE,,,,,,,,,SAMPLE
+entry,n6,,,,,,,,,,E06,advance,,approved,2000,فرع الجنوب,2026-12-08,2026-12,سلفة من فرع آخر SAMPLE,,,,,,,,,SAMPLE
+entry,n7,,,,,,,,,,E07,advance,,approved,7000,فرع الشمال,2026-12-04,2026-12,سلفة كبيرة — مثال تنبيه SAMPLE,,,,,,,,,SAMPLE
+entry,n8,,,,,,,,,,E07,deduction,,approved,300,فرع الشمال,2026-12-12,2026-12,خصم SAMPLE,,,,,,,,,SAMPLE
+entry,n9,,,,,,,,,,E08,carried,,approved,900,فرع الشمال,2026-12-01,2026-12,سلفة مرحلة SAMPLE,,,,,,,,,SAMPLE
+entry,n10,,,,,,,,,,E09,advance,,approved,5000,فرع الجنوب,2026-12-09,2026-12,سلفة SAMPLE,,,,,,,,,SAMPLE
+entry,n11,,,,,,,,,,E10,advance,,approved,2500,الفرع الرئيسي,2026-12-11,2026-12,سلفة من فرع آخر SAMPLE,,,,,,,,,SAMPLE
+entry,n12,,,,,,,,,,E11,deduction,,approved,150,فرع الجنوب,2026-12-13,2026-12,خصم SAMPLE,,,,,,,,,SAMPLE
+entry,n13,,,,,,,,,,E12,advance,,approved,7000,فرع الجنوب,2026-12-03,2026-12,سلفة فوق حد التحذير SAMPLE,,,,,,,,,SAMPLE
+entry,n14,,,,,,,,,,E04,advance,,approved,5000,الفرع الرئيسي,2026-12-14,2026-12,سلفة SAMPLE,,,,,,,,,SAMPLE
+advance_request,a1,,,,,,,,,,E01,,,disbursed,6000,,,2027-01,,كريم سامي,سلفة SAMPLE على اقساط,2027-01,3,0,مدير SAMPLE,مالية SAMPLE,,SAMPLE
+advance_request,a2,,,,,,,,,,E07,,,requested,9000,,,2027-01,,طارق حسن,طلب SAMPLE بانتظار الاعتماد,2027-01,6,0,,,,SAMPLE

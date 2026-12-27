@@ -67,8 +67,13 @@ check("html v2: import preview + JSON backup/restore + Excel export, no CDN",
       all(k in html for k in ["import-preview", "btn-backup", "file-restore",
                               "btn-export-excel", "buildSpreadsheetML", "rowsFromXlsx"])
       and "cdn.jsdelivr" not in html and "ExcelJS" not in html)
-check("readme v2: version note 2026-12-27",
-      "الإصدار v2 للاستخدام الفعلي — 2026-12-27" in readme)
+check("readme v3: version note 2026-12-27",
+      "الإصدار v3 طلبات سلف واسترداد — 2026-12-27" in readme
+      and "الإصدار v2 للاستخدام الفعلي — 2026-12-27" in readme)
+check("html v3: advance approval schedule guard hooks",
+      all(k in html for k in ["panel-advances","advance-form","buildRecoverySchedule",
+                              "guardRecovery","approvalError","data-adv-apply",
+                              "set-recovery-cap","set-min-net","سياسة داخلية"]))
 check("readme: live demo link published",
       "https://ahmedezzat72.github.io/payroll-advances-control/" in readme
       and "PLACEHOLDER" not in readme)
@@ -165,6 +170,25 @@ out.impEnStatus=impEn.entries[0]&&impEn.entries[0].status; out.impEnErrs=impEn.e
 // v2 statement + spreadsheetml
 const st=employeeStatement(empP,entP);
 out.statementPeriods=st.periods.map(p=>p.period+':'+p.total+':'+p.pending);
+
+// v3 schedule + guard + approval
+out.sched=buildRecoverySchedule(5500,'2027-01',0,1000);
+out.schedFixed=buildRecoverySchedule(1000,'2027-11',3,0);
+const reqV3={id:'a',employeeId:'p',amount:5500,requester:'Emp',reason:'x',startPeriod:'2027-01',installments:6,monthly:0,status:'disbursed',managerApprover:'Mgr',schedule:out.sched};
+out.balance=advanceBalance(reqV3); out.dueJan=dueRecovery(reqV3,'2027-01'); out.dueMar=dueRecovery(reqV3,'2027-03');
+out.guardCap=guardRecovery({due:3000,baseSalary:10000,gross:10000,otherDeductions:0,settings:{recoveryCapPct:10,minNetPct:20}});
+out.guardFloor=guardRecovery({due:3000,baseSalary:20000,gross:10000,otherDeductions:7000,settings:{recoveryCapPct:50,minNetPct:20}});
+out.approveSelf=approvalError({requester:'Emp',status:'requested'},'emp','manager');
+out.approveSame=approvalError({requester:'Emp',status:'manager_approved',managerApprover:'Mgr'},'mgr','finance');
+out.approveOk=approvalError({requester:'Emp',status:'manager_approved',managerApprover:'Mgr'},'Fin','finance');
+out.advErrs=validateAdvanceRequest({employeeId:'p',amount:0,requester:'',reason:'',startPeriod:'bad',installments:0},[empP]).length;
+out.seedAdvances=SEED.advanceRequests.length; out.seedAdvanceBalance=advanceBalance(SEED.advanceRequests[0]);
+const impAdv=mapImportRows([
+ ['record_type','code','name','branch','department','base_salary','work_days','employee_code','status','amount','requester','reason','start_period','installments'],
+ ['employee','Z1','Test','A','D','8000','30','','','','','','',''],
+ ['advance_request','','','','','','','Z1','disbursed','3000','Test','reason','2027-01','3'],
+ ['advance_request','','','','','','','ZZ','requested','1000','X','reason','2027-01','2']],uidFn);
+out.impAdv=impAdv.advanceRequests.length; out.impAdvSched=impAdv.advanceRequests[0]&&impAdv.advanceRequests[0].schedule.length; out.impAdvErrs=impAdv.errors;
 out.xml=buildSpreadsheetML([{name:'كشف',headers:['الاسم','الصافي'],rows:[['أحمد',4100],['TOTAL',4100]],totalRow:1}],'PayrollDesk','فترة 2026-12');
 console.log(JSON.stringify(out));
 """
@@ -213,6 +237,25 @@ if js_result:
     check("js v2: employee statement by period",
           o["statementPeriods"] == ["2026-11:200:0", "2026-12:1000:500"],
           str(o["statementPeriods"]))
+    check("js v3: schedule fixed monthly last remainder",
+          [x.amount for x in []] == [] and o["sched"][-1]["amount"] == 500
+          and sum(x["amount"] for x in o["sched"]) == 5500 and len(o["sched"]) == 6)
+    check("js v3: schedule equal installments across year",
+          [x["period"] for x in o["schedFixed"]] == ["2027-11","2027-12","2028-01"]
+          and abs(sum(x["amount"] for x in o["schedFixed"]) - 1000) < 0.005)
+    check("js v3: balance and due catch-up",
+          approx(o["balance"],5500) and approx(o["dueJan"],1000) and approx(o["dueMar"],3000))
+    check("js v3: guard cap by base policy",
+          approx(o["guardCap"]["allowed"],1000) and approx(o["guardCap"]["deferred"],2000))
+    check("js v3: guard net floor policy",
+          approx(o["guardFloor"]["allowed"],1000) and approx(o["guardFloor"]["netAfter"],2000))
+    check("js v3: approval separation",
+          bool(o["approveSelf"]) and bool(o["approveSame"]) and o["approveOk"] == "")
+    check("js v3: advance validation + seed requests",
+          o["advErrs"] >= 4 and o["seedAdvances"] == 2 and approx(o["seedAdvanceBalance"],6000))
+    check("js v3: advance import schedule + numbered error",
+          o["impAdv"] == 1 and o["impAdvSched"] == 3
+          and any("صف 4" in e for e in o["impAdvErrs"]), str(o["impAdvErrs"]))
     check("js v2: SpreadsheetML formatted export",
           "Excel.Sheet" in o["xml"] and 'ss:Type="Number">4100' in o["xml"])
 
@@ -227,6 +270,8 @@ check("csv: entry types cover advance/deduction/carried",
       {r["entry_type"] for r in ents} == {"advance", "deduction", "carried"})
 check("csv: amounts sum to seed deductions 41800",
       approx(sum(float(r["amount"]) for r in ents), 41800))
+advs = [r for r in rows if r["record_type"] == "advance_request"]
+check("csv v3: advance requests", len(advs) == 2 and advs[0]["status"] == "disbursed")
 check("csv v2: status+period columns",
       all(r["status"] == "approved" and r["period"] == "2026-12" for r in ents))
 
@@ -234,8 +279,8 @@ check("csv v2: status+period columns",
 try:
     from openpyxl import load_workbook
     wb = load_workbook(os.path.join(ROOT, "payroll-advances-control.xlsx"))
-    expected = ["شرح", "إعدادات", "موظفون", "سلف وخصومات", "كشف مرتبات", "ملخص فروع", "فحوصات"]
-    check("xlsx: 7 Arabic sheets", wb.sheetnames == expected, str(wb.sheetnames))
+    expected = ["شرح", "إعدادات", "موظفون", "سلف وخصومات", "كشف مرتبات", "ملخص فروع", "طلبات سلف واسترداد", "فحوصات"]
+    check("xlsx: 8 Arabic sheets", wb.sheetnames == expected, str(wb.sheetnames))
     check("xlsx: all sheets RTL",
           all(wb[s].sheet_view.rightToLeft for s in expected))
     pay = wb["كشف مرتبات"]
@@ -273,6 +318,13 @@ try:
           wb["إعدادات"]["B5"].value == "2026-12"
           and led["F2"].value == "حالة الاعتماد" and led["E2"].value == "النوع الفرعي"
           and led["K2"].value == "الفترة" and "LEFT" in led_formulas)
+    adv_ws = wb["طلبات سلف واسترداد"]
+    adv_formulas = " ".join(str(c.value) for row in adv_ws.iter_rows() for c in row
+                            if isinstance(c.value, str) and c.value.startswith("="))
+    check("xlsx v3: advance sheet guard formulas + policy settings",
+          wb["إعدادات"]["B6"].value == 50 and wb["إعدادات"]["B7"].value == 20
+          and "إعدادات!$B$6" in adv_formulas and "إعدادات!$B$7" in adv_formulas
+          and adv_ws["D3"].value == "مصروفة")
     check("xlsx v2: payroll SUMIFS approved+period only",
           formulas.count('"معتمدة"') >= 36 and "إعدادات!$B$5" in formulas)
 except Exception as exc:  # noqa: BLE001
@@ -294,14 +346,18 @@ if soffice:
             from openpyxl import load_workbook
             wb2 = load_workbook(converted, data_only=True)
             chk = wb2["فحوصات"]
-            diffs = [chk.cell(row=r, column=2).value for r in range(3, 11)]
+            diffs = [chk.cell(row=r, column=2).value for r in range(3, 12)]
             check("libreoffice: all check diffs recalc to 0",
                   all(approx(d, 0) for d in diffs), str(diffs))
-            statuses = [chk.cell(row=r, column=3).value for r in range(3, 11)]
+            statuses = [chk.cell(row=r, column=3).value for r in range(3, 12)]
             check("libreoffice: all check statuses ✓ صفر",
                   all(s == "✓ صفر" for s in statuses), str(statuses))
             pay2 = wb2["كشف مرتبات"]
             # total row = 3 + 20 capacity rows = 23; J gross, N deductions, O net
+            adv2 = wb2["طلبات سلف واسترداد"]
+            check("libreoffice: advance balance due guard",
+                  approx(adv2["L3"].value,6000) and approx(adv2["M3"].value,0)
+                  and approx(adv2["N3"].value,0), f"{adv2['L3'].value} {adv2['M3'].value} {adv2['N3'].value}")
             check("libreoffice: payroll totals gross/ded/net",
                   approx(pay2["J23"].value, 132670)
                   and approx(pay2["N23"].value, 41800)

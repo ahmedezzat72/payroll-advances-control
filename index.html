@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>PayrollDesk v4 — مرتبات وسلف واعتماد فترة ومقارنة وتحويل بنكي</title>
-<meta name="description" content="PayrollDesk v4 للاستخدام الفعلي: مرتبات وسلف واعتماد وقفل فترة ومقارنة بالفترة السابقة وملف تحويل بنكي — ابدأ فارغا ببياناتك أو حمل SAMPLE اختياريا. تصميم أحمد عزت أحمد.">
+<title>PayrollDesk v5 — مرتبات وسلف ومركز متابعة السلف واعتماد فترة</title>
+<meta name="description" content="PayrollDesk v5 للاستخدام الفعلي: مرتبات وسلف ومركز متابعة السلف باعمار الاقساط والمتاخرات وتوقع الاسترداد، واعتماد وقفل فترة ومقارنة وملف تحويل بنكي — ابدأ فارغا ببياناتك أو حمل SAMPLE اختياريا. تصميم أحمد عزت أحمد.">
 <style>
 :root{
   --plum:#3d1230; --plum-2:#571c42; --burgundy:#7a1f3d; --burgundy-2:#9b2c4f;
@@ -230,12 +230,12 @@ th,td{overflow-wrap:break-word}
 <body>
 <header class="hero">
   <div class="hero-in">
-    <span class="eyebrow" id="mode-eyebrow">v4 للاستخدام الفعلي — ابدأ فارغا أو حمل SAMPLE</span>
+    <span class="eyebrow" id="mode-eyebrow">v5 للاستخدام الفعلي — ابدأ فارغا أو حمل SAMPLE</span>
     <h1>PayrollDesk <span class="gold">— التحكم في المرتبات والسلف والخصومات</span></h1>
     <p class="lede">كشف مرتبات شهري واضح من أول يوم عمل لحد الصافي: مرتب أساسي متناسب مع أيام العمل،
       مكافآت وأوفرتايم، وسجل سلف وخصومات وسلف مرحلة — بما فيها السلفة اللي الموظف خدها من فرع تاني غير فرعه —
       مع فحوصات صفرية وتنبيهات قبل ما الصرف يطلع غلط.
-      <strong>الاصدار v4 (2026-12-28):</strong> اعتماد وقفل فترة بسجل تدقيق، مقارنة بالفترة السابقة مع تعليم التغيرات فوق حد قابل للتعديل وسبب لكل تغير، وملف تحويل بنكي CSV للفترة المعتمدة او المقفلة مع استثناءات البيانات البنكية الناقصة. <strong>الإصدار v3 (2026-12-27):</strong> طلب سلفة باعتماد مرحلتين وصرف منفصل وجدول استرداد وحارس صافي بسياسة داخلية قابلة للتعديل، مع بداية فارغة أو SAMPLE
+      <strong>الاصدار v5 (2026-12-29):</strong> مركز متابعة السلف باعمار الاقساط حسب فترة الاستحقاق، قائمة متاخرات، توقع استرداد لست فترات، وفحص متبقي كل موظف مقابل اساسيه مع تنبيهات للتجاوز والتاخر والايقاف. <strong>الاصدار v4 (2026-12-28):</strong> اعتماد وقفل فترة بسجل تدقيق، مقارنة بالفترة السابقة مع تعليم التغيرات فوق حد قابل للتعديل وسبب لكل تغير، وملف تحويل بنكي CSV للفترة المعتمدة او المقفلة مع استثناءات البيانات البنكية الناقصة. <strong>الإصدار v3 (2026-12-27):</strong> طلب سلفة باعتماد مرحلتين وصرف منفصل وجدول استرداد وحارس صافي بسياسة داخلية قابلة للتعديل، مع بداية فارغة أو SAMPLE
       التجريبية المُعلَمة بوضوح لاستكشاف النظام — كل شيء يُحفظ محليًا في متصفحك فقط.</p>
     <div class="hero-meta">
       <span class="chip">تصميم: <b>أحمد عزت أحمد</b> — محاسب</span>
@@ -286,6 +286,7 @@ th,td{overflow-wrap:break-word}
     <button role="tab" aria-selected="false" data-tab="salary" id="tab-salary">المرتب والمكافآت</button>
     <button role="tab" aria-selected="false" data-tab="ledger" id="tab-ledger">سجل السلف والخصومات</button>
     <button role="tab" aria-selected="false" data-tab="advances" id="tab-advances">طلبات السلف والاسترداد</button>
+    <button role="tab" aria-selected="false" data-tab="advance-control" id="tab-advance-control">مركز متابعة السلف</button>
     <button role="tab" aria-selected="false" data-tab="netpay" id="tab-netpay">صافي المرتبات</button>
     <button role="tab" aria-selected="false" data-tab="period" id="tab-period">اعتماد الفترة والتقارير</button>
     <button role="tab" aria-selected="false" data-tab="payslip" id="tab-payslip">قسيمة المرتب</button>
@@ -433,6 +434,42 @@ th,td{overflow-wrap:break-word}
     <div class="card"><h3>جدول الاسترداد</h3><div id="advance-schedule"></div></div>
   </section>
 
+  <!-- ===== Advance control center v5 ===== -->
+  <section class="panel" id="panel-advance-control" role="tabpanel" aria-labelledby="tab-advance-control">
+    <h2>مركز متابعة السلف</h2>
+    <p class="sub">متابعة كل الاقساط المتبقية من السلف المصروفة على كل الموظفين بدون تصفية، مقارنة بفترة المرتبات المختارة فوق. الموقوف منفصل دائما عن المستحق والمتاخر، وتوقع الاسترداد ست فترات تبدأ بالفترة الحالية والمتاخر يرحل في اول فترة. حد تنبيه المتبقي من الاساسي سياسة داخلية قابلة للتعديل من الاعدادات، وليس حسابا قانونيا.</p>
+    <div class="kpis" id="advance-control-kpis"></div>
+    <div id="advance-control-check" class="note"></div>
+    <div class="grid2">
+      <div class="card"><h3>اعمار الاقساط المتبقية</h3>
+        <div class="table-wrap"><table id="advance-aging-table">
+          <caption>المتبقي حسب فترة الاستحقاق</caption>
+          <thead><tr><th>فئة العمر</th><th>عدد الاقساط</th><th>المبلغ المتبقي</th></tr></thead>
+          <tbody></tbody><tfoot></tfoot></table></div>
+      </div>
+      <div class="card"><h3>تنبيهات المتاخرات</h3><ul class="alert-list" id="advance-overdue-alerts"></ul></div>
+    </div>
+    <div class="card"><h3>الاقساط المتاخرة — الاقدم اولا</h3>
+      <div class="table-wrap"><table id="advance-overdue-table">
+        <caption>كل قسط متاخر غير موقوف ومتبقيه اكبر من صفر</caption>
+        <thead><tr><th>الكود</th><th>الموظف</th><th>الفرع</th><th>فترة الاستحقاق</th><th>شهور التاخر</th><th>القسط</th><th>المتبقي</th><th>الفئة</th></tr></thead>
+        <tbody></tbody><tfoot></tfoot></table></div>
+    </div>
+    <div class="card"><h3>توقع الاسترداد — ست فترات</h3>
+      <p class="sub">المجدول هو متبقي اقساط الفترة غير الموقوفة. المتاخر المرحل يظهر في اول فترة فقط حتى لا يتكرر، والموقوف معروض منفصلا ولا يدخل الاجمالي المتوقع.</p>
+      <div class="table-wrap"><table id="advance-forecast-table">
+        <caption>توقع الاسترداد من الفترة الحالية لخمس فترات بعدها</caption>
+        <thead><tr><th>الفترة</th><th>مجدول</th><th>متاخر مرحل</th><th>موقوف</th><th>الاجمالي المتوقع</th><th>عدد الاقساط المجدولة</th></tr></thead>
+        <tbody></tbody><tfoot></tfoot></table></div>
+    </div>
+    <div class="card"><h3>متبقي كل موظف وتنبيهاته</h3>
+      <div class="table-wrap"><table id="advance-employee-table">
+        <caption>الموظفون اصحاب متبقي مفتوح فقط، والتنبيهات اولا</caption>
+        <thead><tr><th>الكود</th><th>الموظف</th><th>الفرع</th><th>الاساسي</th><th>اجمالي المتبقي</th><th>نسبته من الاساسي</th><th>المستحق التالي</th><th>متاخر</th><th>موقوف</th><th>تنبيهات</th></tr></thead>
+        <tbody></tbody><tfoot></tfoot></table></div>
+    </div>
+  </section>
+
   <!-- ===== Net pay ===== -->
   <section class="panel" id="panel-netpay" role="tabpanel" aria-labelledby="tab-netpay">
     <h2>صافي المرتبات</h2>
@@ -547,6 +584,8 @@ th,td{overflow-wrap:break-word}
           <input id="set-advance-limit" type="number" min="0" max="1000" step="any" required></div>
         <div class="field"><label for="set-variance-threshold">حد تعليم تغير الصافي عن الفترة السابقة (%)</label>
           <input id="set-variance-threshold" type="number" min="0" step="any" required></div>
+        <div class="field"><label for="set-balance-alert">حد تنبيه متبقي السلف من الاساسي (%) سياسة داخلية</label>
+          <input id="set-balance-alert" type="number" min="0" max="1000" step="any" required></div>
       </div>
       <div class="form-actions"><button class="btn" type="submit">حفظ الافتراضات</button></div>
     </form>
@@ -566,7 +605,7 @@ th,td{overflow-wrap:break-word}
 
   <section class="panel guide" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide">
     <h2>دليل الاستخدام — سير العمل الحقيقي خطوة بخطوة</h2>
-    <p class="sub">PayrollDesk v4 أداة تشغيلية للمرتبات والسلف بافتراضاتك القابلة للتعديل.
+    <p class="sub">PayrollDesk v5 أداة تشغيلية للمرتبات والسلف بافتراضاتك القابلة للتعديل.
     هي <strong>لا تحسب</strong> ضرائب كسب العمل ولا التأمينات الاجتماعية ولا أي استقطاعات قانونية.</p>
     <ol>
       <li><strong>ابدأ:</strong> المستخدم الجديد يبدأ فارغًا. لو عايز تستكشف، حمل SAMPLE المُعلَمة، وبعدين «إعادة تهيئة / مسح كل البيانات» وابدأ ببياناتك. بياناتك الحالية من الإصدار السابق محفوظة كما هي.</li>
@@ -579,6 +618,7 @@ th,td{overflow-wrap:break-word}
       <li><strong>اعتماد الفترة وقفلها v4:</strong> من تبويب اعتماد الفترة والتقارير اكتب اسم المسؤول ثم تجهيز ومراجعة واعتماد باسم مختلف عن المعد ثم قفل. الفترة المقفلة تمنع تعديل ايام العمل والمكافأة والاوفرتايم وقيودها، وبيانات البنك للموظف تفضل قابلة للتعديل لاستكمال التحويل. فتح القفل بسبب مكتوب يرجع الفترة لمسودة، وكل خطوة في سجل التدقيق.</li>
       <li><strong>مقارنة الفترة السابقة v4:</strong> راجع تغير الاجمالي والسلف والخصومات والصافي لكل موظف وفرع، عدل حد التعليم بالنسبة، واكتب سبب كل تغير معلم قبل الاعتماد. المقارنة تدخل ايضا في تصدير Excel كشيت مستقل.</li>
       <li><strong>التحويل البنكي v4:</strong> سجل اسم البنك ورقم الحساب او IBAN اختياريا في بيانات الموظف او بالاستيراد. بعد اعتماد الفترة او قفلها صدر ملف التحويل CSV، وراجع الاستثناءات وصف الفحص. الصيغة عامة فراجع متطلبات بنكك قبل الرفع.</li>
+      <li><strong>مركز متابعة السلف v5:</strong> من تبويبه راجع اعمار الاقساط المتبقية مقارنة بفترة المرتبات المختارة: غير مستحق بعد، مستحق هذه الفترة، متاخر فترة واحدة، متاخر فترتين او اكثر، والموقوف منفصل دائما. قائمة المتاخرات مرتبة بالاقدم، وتوقع الاسترداد يعرض ست فترات تبدأ بالفترة الحالية مع المتاخر مرحلا في اول فترة والموقوف منفصلا عن المتوقع. جدول الموظفين يقارن اجمالي المتبقي المفتوح بالاساسي وينبه عند تجاوز حد التنبيه القابل للتعديل من الاعدادات او وجود متاخر او قسط موقوف، وفحص المركز الصفري يطابق مجموع متبقي الجدول بمجموع ارصدة الموظفين. الحد سياسة داخلية للتنبيه فقط وليس حسابا قانونيا.</li>
       <li><strong>قبل الصرف:</strong> راجع «الفحوصات والتنبيهات» — الفروق لازم صفر، وعالج الصافي السالب والسلف فوق حد التحذير والقيود المعلقة.</li>
       <li><strong>القسائم والكشوف:</strong> اطبع قسيمة موظف أو كل القسائم حسب التصفية، وراجع كشف حساب الموظف عبر كل الفترات وملخص الفروع والأقسام.</li>
       <li><strong>التصدير والنسخ الاحتياطي:</strong> صدر Excel منسقًا أو CSV، ونزل نسخة JSON احتياطية بانتظام — البيانات محلية في متصفحك فقط وغير مضمونة الحفظ.</li>
@@ -589,7 +629,7 @@ th,td{overflow-wrap:break-word}
   </section>
 
   <footer>
-    <p><strong>PayrollDesk v4 — Payroll, Advances &amp; Deductions Control</strong> ·
+    <p><strong>PayrollDesk v5 — Payroll, Advances &amp; Deductions Control</strong> ·
       تصميم محاسبي: أحمد عزت أحمد، محاسب (تقارير مالية وتسوية إيرادات وأنظمة Excel) — Cairo &amp; Remote ·
       الواجهة مبنية بمساعدة الذكاء الاصطناعي؛ بيانات SAMPLE الاختيارية خيالية ومُعلَمة، وبياناتك الفعلية محلية في متصفحك فقط.</p>
     <p class="no-print">© Ahmed Ezzat Ahmed — لا تُستخدم أرقام SAMPLE التجريبية في أي صرف حقيقي، وراجع الالتزامات القانونية مع مختص.</p>
@@ -912,6 +952,9 @@ function validateStateData(s){
   if(s.settings && s.settings.varianceThresholdPct!=null &&
      !(Number(s.settings.varianceThresholdPct)>=0))
     errs.push("حد تعليم تغير الصافي غير صالح.");
+  if(s.settings && s.settings.balanceAlertPct!=null &&
+     !(Number(s.settings.balanceAlertPct)>=0))
+    errs.push("حد تنبيه متبقي السلف غير صالح.");
   if(s.periodMeta!=null && (typeof s.periodMeta!=="object" || Array.isArray(s.periodMeta)))
     errs.push("بيانات اعتماد الفترات غير صالحة.");
   Object.keys(s.periodMeta||{}).forEach(function(per){
@@ -1163,7 +1206,7 @@ function migrateLegacyState(s){
   if(!s || typeof s!=="object") return s;
   if(!s.settings || typeof s.settings!=="object") s.settings={};
   var defaults={standardDays:30,advanceWarnPct:50,recoveryCapPct:50,minNetPct:20,
-    advanceLimitPct:100,varianceThresholdPct:10};
+    advanceLimitPct:100,varianceThresholdPct:10,balanceAlertPct:100};
   Object.keys(defaults).forEach(function(k){
     if(s.settings[k]==null || !isFinite(Number(s.settings[k]))) s.settings[k]=defaults[k];
   });
@@ -1333,12 +1376,190 @@ function buildBankTransferCSV(bt){
   return lines.join("\n");
 }
 
+/* ===== v5 advance control center: aging, overdue, forecast, balances =====
+   Open installments only: disbursed requests, schedule remaining > 0.
+   Held installments are always separate from due/overdue/forecast totals.
+   Balance alert threshold is an internal editable policy, not a legal rule.
+   No statutory tax or social-insurance calculation. */
+function periodIndex(period){
+  if(!/^\d{4}-\d{2}$/.test(period||"")) return null;
+  var p=String(period).split("-");
+  return Number(p[0])*12+Number(p[1])-1;
+}
+function periodDiffMonths(fromPeriod,toPeriod){
+  var a=periodIndex(fromPeriod), b=periodIndex(toPeriod);
+  return (a==null||b==null) ? null : b-a;
+}
+var ADVANCE_AGING_BUCKETS=[
+  {key:"notYetDue",label:"غير مستحق بعد"},
+  {key:"dueThisPeriod",label:"مستحق هذه الفترة"},
+  {key:"overdue1",label:"متاخر فترة واحدة"},
+  {key:"overdue2plus",label:"متاخر فترتين او اكثر"},
+  {key:"held",label:"موقوف"}
+];
+function advanceAgingBucket(row,period){
+  if(row && row.held) return "held";
+  var diff=periodDiffMonths(row && row.period,period);
+  if(diff==null) return "notYetDue";
+  if(diff<0) return "notYetDue";
+  if(diff===0) return "dueThisPeriod";
+  if(diff===1) return "overdue1";
+  return "overdue2plus";
+}
+function collectAdvanceInstallments(employees,requests,period){
+  var empById={}; (employees||[]).forEach(function(e){empById[e.id]=e;});
+  var rows=[];
+  (requests||[]).forEach(function(req){
+    if(!req || req.status!=="disbursed") return;
+    var e=empById[req.employeeId]||{id:req.employeeId,code:"",name:"؟",branch:"",baseSalary:0};
+    (req.schedule||[]).forEach(function(x,i){
+      var remaining=scheduleRemaining(x);
+      if(!(remaining>0)) return;
+      var diff=periodDiffMonths(x.period,period);
+      rows.push({requestId:req.id,employeeId:req.employeeId,code:e.code||"",
+        name:e.name||"",branch:e.branch||"",baseSalary:Number(e.baseSalary)||0,
+        index:i,period:x.period,amount:round2(x.amount),
+        cashPaid:round2(x.cashPaid),applied:round2(x.applied),
+        remaining:remaining,held:!!x.held,note:x.note||"",
+        bucket:advanceAgingBucket(x,period),
+        monthsOverdue:(!x.held && diff!=null && diff>0) ? diff : 0});
+    });
+  });
+  return rows;
+}
+function advanceAgingBuckets(employees,requests,period){
+  var rows=collectAdvanceInstallments(employees,requests,period);
+  return ADVANCE_AGING_BUCKETS.map(function(b){
+    var mine=rows.filter(function(r){return r.bucket===b.key;});
+    return {key:b.key,label:b.label,count:mine.length,
+      amount:round2(mine.reduce(function(sum,r){return sum+r.remaining;},0))};
+  });
+}
+function overdueInstallments(employees,requests,period){
+  return collectAdvanceInstallments(employees,requests,period)
+    .filter(function(r){return r.bucket==="overdue1"||r.bucket==="overdue2plus";})
+    .sort(function(a,b){
+      return String(a.period).localeCompare(String(b.period)) ||
+        String(a.name).localeCompare(String(b.name)) ||
+        String(a.requestId).localeCompare(String(b.requestId)) || a.index-b.index;
+    });
+}
+function recoveryForecast(employees,requests,period,months){
+  var n=parseInt(months,10); if(!(n>=1)) n=6; n=Math.min(24,n);
+  var rows=collectAdvanceInstallments(employees,requests,period);
+  var overdueCarried=round2(rows.filter(function(r){
+      return r.bucket==="overdue1"||r.bucket==="overdue2plus";})
+    .reduce(function(sum,r){return sum+r.remaining;},0));
+  var out=[];
+  for(var i=0;i<n;i++){
+    var per=addPeriod(period,i);
+    var scheduledRows=rows.filter(function(r){return !r.held && r.period===per;});
+    var scheduled=round2(scheduledRows.reduce(function(sum,r){return sum+r.remaining;},0));
+    var held=round2(rows.filter(function(r){
+        return r.held && (i===0 ? r.period<=per : r.period===per);})
+      .reduce(function(sum,r){return sum+r.remaining;},0));
+    var carried=i===0 ? overdueCarried : 0;
+    out.push({period:per,scheduled:scheduled,overdueCarried:carried,held:held,
+      totalExpected:round2(scheduled+carried),count:scheduledRows.length});
+  }
+  return out;
+}
+function employeeAdvanceBalances(employees,requests,period,settings){
+  var threshold=Number(settings && settings.balanceAlertPct);
+  if(!isFinite(threshold) || threshold<0) threshold=100;
+  var rows=collectAdvanceInstallments(employees,requests,period);
+  var byEmp={};
+  rows.forEach(function(r){
+    if(!byEmp[r.employeeId]) byEmp[r.employeeId]=[];
+    byEmp[r.employeeId].push(r);
+  });
+  return Object.keys(byEmp).map(function(empId){
+    var mine=byEmp[empId], first=mine[0];
+    var balance=round2(mine.reduce(function(sum,r){return sum+r.remaining;},0));
+    var overdueRows=mine.filter(function(r){
+      return r.bucket==="overdue1"||r.bucket==="overdue2plus";});
+    var heldRows=mine.filter(function(r){return r.held;});
+    var dueThisRows=mine.filter(function(r){return r.bucket==="dueThisPeriod";});
+    var nextRows=mine.filter(function(r){return !r.held;})
+      .sort(function(a,b){return String(a.period).localeCompare(String(b.period));});
+    var nextPeriod=nextRows.length ? nextRows[0].period : "";
+    var nextAmount=nextPeriod ? round2(nextRows.filter(function(r){
+      return r.period===nextPeriod;})
+      .reduce(function(sum,r){return sum+r.remaining;},0)) : 0;
+    var base=Number(first.baseSalary)||0;
+    var pct=base>0 ? round2(balance/base*100) : null;
+    var alertCodes=[], alerts=[];
+    if(pct!=null && pct>threshold){ alertCodes.push("overThreshold");
+      alerts.push("المتبقي فوق حد التنبيه "+threshold+"% من الاساسي"); }
+    if(pct==null && balance>0){ alertCodes.push("noBaseSalary");
+      alerts.push("لا يوجد اساسي للمقارنة"); }
+    if(overdueRows.length){ alertCodes.push("overdue");
+      alerts.push("يوجد قسط متاخر"); }
+    if(heldRows.length){ alertCodes.push("held");
+      alerts.push("يوجد قسط موقوف"); }
+    return {employeeId:empId,code:first.code,name:first.name,branch:first.branch,
+      baseSalary:base,balance:balance,balancePct:pct,thresholdPct:threshold,
+      thresholdAmount:round2(base*threshold/100),
+      installmentCount:mine.length,
+      nextDuePeriod:nextPeriod,nextDueAmount:nextAmount,
+      dueThisAmount:round2(dueThisRows.reduce(function(sum,r){return sum+r.remaining;},0)),
+      overdueAmount:round2(overdueRows.reduce(function(sum,r){return sum+r.remaining;},0)),
+      overdueCount:overdueRows.length,
+      heldAmount:round2(heldRows.reduce(function(sum,r){return sum+r.remaining;},0)),
+      heldCount:heldRows.length,alertCodes:alertCodes,alerts:alerts};
+  }).sort(function(a,b){
+    var aa=a.alerts.length?0:1, bb=b.alerts.length?0:1;
+    return aa-bb || b.balance-a.balance ||
+      String(a.name).localeCompare(String(b.name));
+  });
+}
+function advanceControlCenter(employees,requests,period,settings){
+  var threshold=Number(settings && settings.balanceAlertPct);
+  if(!isFinite(threshold) || threshold<0) threshold=100;
+  var installments=collectAdvanceInstallments(employees,requests,period);
+  var buckets=advanceAgingBuckets(employees,requests,period);
+  var overdue=overdueInstallments(employees,requests,period);
+  var forecast=recoveryForecast(employees,requests,period,6);
+  var balances=employeeAdvanceBalances(employees,requests,period,settings);
+  function bucketAmount(key){
+    var b=buckets.filter(function(x){return x.key===key;})[0];
+    return b ? b.amount : 0;
+  }
+  var scheduleRemainingTotal=round2(installments.reduce(function(sum,r){
+    return sum+r.remaining;},0));
+  var balancesTotal=round2(balances.reduce(function(sum,r){return sum+r.balance;},0));
+  var lastForecast=forecast.length ? forecast[forecast.length-1].period : period;
+  var beyondHorizon=round2(installments.filter(function(r){
+      return !r.held && r.period>lastForecast;})
+    .reduce(function(sum,r){return sum+r.remaining;},0));
+  var heldBeyondHorizon=round2(installments.filter(function(r){
+      return r.held && r.period>lastForecast;})
+    .reduce(function(sum,r){return sum+r.remaining;},0));
+  var forecastTotal=round2(forecast.reduce(function(sum,r){
+    return sum+r.totalExpected;},0));
+  return {period:period,thresholdPct:threshold,buckets:buckets,overdue:overdue,
+    forecast:forecast,balances:balances,installments:installments,
+    totals:{scheduleRemaining:scheduleRemainingTotal,balances:balancesTotal,
+      checkDiff:round2(scheduleRemainingTotal-balancesTotal),
+      agingTotal:round2(buckets.reduce(function(sum,b){return sum+b.amount;},0)),
+      notYetDue:bucketAmount("notYetDue"),dueThisPeriod:bucketAmount("dueThisPeriod"),
+      overdue:round2(bucketAmount("overdue1")+bucketAmount("overdue2plus")),
+      overdueCount:overdue.length,held:bucketAmount("held"),
+      heldCount:installments.filter(function(r){return r.held;}).length,
+      employeesWithBalance:balances.length,
+      alertEmployees:balances.filter(function(r){return r.alerts.length;}).length,
+      forecastTotal:forecastTotal,beyondHorizon:beyondHorizon,
+      heldBeyondHorizon:heldBeyondHorizon,
+      forecastCheckDiff:round2(forecastTotal+beyondHorizon+bucketAmount("held")
+        -scheduleRemainingTotal)}};
+}
+
 /*PURE-END*/
 
 /* ===== SAMPLE seed (fictional people, fictional money) ===== */
 var SEED = {
   mode:"sample", period:"2026-12", periodInputs:{}, periodMeta:{}, auditLog:[], varianceReasons:{},
-  settings:{standardDays:30, advanceWarnPct:50, recoveryCapPct:50, minNetPct:20, advanceLimitPct:100, varianceThresholdPct:10},
+  settings:{standardDays:30, advanceWarnPct:50, recoveryCapPct:50, minNetPct:20, advanceLimitPct:100, varianceThresholdPct:10, balanceAlertPct:100},
   advanceRequests:[
     {id:"a1",employeeId:"e1",amount:6000,requester:"كريم سامي",reason:"سلفة SAMPLE على اقساط",startPeriod:"2027-01",installments:3,monthly:0,status:"disbursed",managerApprover:"مدير SAMPLE",financeApprover:"مالية SAMPLE",disbursedDate:"2026-12-20",disburseMethod:"تحويل",schedule:[{period:"2027-01",amount:2000,cashPaid:0,applied:0,held:false,note:""},{period:"2027-02",amount:2000,cashPaid:0,applied:0,held:false,note:""},{period:"2027-03",amount:2000,cashPaid:0,applied:0,held:false,note:""}]},
     {id:"a2",employeeId:"e7",amount:9000,requester:"طارق حسن",reason:"طلب SAMPLE بانتظار الاعتماد",startPeriod:"2027-01",installments:6,monthly:0,status:"requested",managerApprover:"",financeApprover:"",schedule:[]}
@@ -1386,7 +1607,7 @@ function currentPeriod(){
 function emptyState(){
   return {mode:"empty", period:currentPeriod(), periodInputs:{}, periodMeta:{},
     auditLog:[], varianceReasons:{},
-    settings:{standardDays:30, advanceWarnPct:50, recoveryCapPct:50, minNetPct:20, advanceLimitPct:100, varianceThresholdPct:10}, employees:[], entries:[], advanceRequests:[]};
+    settings:{standardDays:30, advanceWarnPct:50, recoveryCapPct:50, minNetPct:20, advanceLimitPct:100, varianceThresholdPct:10, balanceAlertPct:100}, employees:[], entries:[], advanceRequests:[]};
 }
 function normalizeState(s, existed){
   migrateLegacyState(s);
@@ -1516,7 +1737,7 @@ function render(){
   $("mode-chip").textContent = modeLabel();
   $("mode-eyebrow").textContent = state.mode==="sample"
     ? "بيانات SAMPLE تجريبية مُعلَمة — ليست بيانات شركة حقيقية"
-    : "v4 للاستخدام الفعلي — ابدأ فارغا أو حمل SAMPLE";
+    : "v5 للاستخدام الفعلي — ابدأ فارغا أو حمل SAMPLE";
   $("mode-banner").textContent = state.mode==="sample"
     ? "⚠ SAMPLE — كل الأسماء والمرتبات والسلف بيانات خيالية للعرض والتعلم فقط. امسحها من «إعادة تهيئة» وابدأ ببياناتك."
     : state.mode==="real"
@@ -1706,6 +1927,91 @@ function render(){
     '<div class="table-wrap"><table><thead><tr><th>الموظف</th><th>الشهر</th><th>القسط</th><th>نقدي</th><th>مخصوم</th><th>المتبقي</th><th>الحالة</th><th class="no-print">اجراءات</th></tr></thead><tbody>'+
     schedRows.join("")+"</tbody></table></div>":'<p class="sub">لا يوجد جدول بعد. الجدول يتولد عند تسجيل صرف طلب معتمد.</p>';
 
+  /* Advance control center v5 (all employees, no filter) */
+  var acc=advanceControlCenter(state.employees,state.advanceRequests,state.period,state.settings);
+  var accBucket={}; acc.buckets.forEach(function(b){accBucket[b.key]=b;});
+  $("advance-control-kpis").innerHTML=[
+    {label:"اجمالي المتبقي المفتوح",value:fmt(acc.totals.balances),
+     hint:acc.totals.employeesWithBalance+" موظف عنده متبقي · فترة "+state.period},
+    {label:"مستحق هذه الفترة",value:fmt(acc.totals.dueThisPeriod),
+     hint:(accBucket.dueThisPeriod?accBucket.dueThisPeriod.count:0)+" قسط غير موقوف"},
+    {label:"متاخر",value:fmt(acc.totals.overdue),
+     hint:acc.totals.overdueCount+" قسط متاخر غير موقوف",
+     cls:acc.totals.overdue>0?"bad":""},
+    {label:"موقوف",value:fmt(acc.totals.held),
+     hint:acc.totals.heldCount+" قسط موقوف منفصل عن المستحق",
+     cls:acc.totals.held>0?"warn":""},
+    {label:"توقع ست فترات",value:fmt(acc.totals.forecastTotal),
+     hint:"بعدها مجدول "+fmt(acc.totals.beyondHorizon)+" · موقوف بعدها "+fmt(acc.totals.heldBeyondHorizon)},
+    {label:"موظفون بتنبيه",value:String(acc.totals.alertEmployees),
+     hint:"حد المتبقي "+acc.thresholdPct+"% من الاساسي او متاخر او موقوف",
+     cls:acc.totals.alertEmployees?"warn":""}
+  ].map(function(k){
+    return '<div class="kpi '+(k.cls||"")+'"><div class="label">'+esc(k.label)+'</div>'+
+      '<div class="value num">'+esc(k.value)+'</div><div class="hint">'+esc(k.hint)+'</div></div>';
+  }).join("");
+  $("advance-control-check").innerHTML="فحص المركز الصفري: مجموع متبقي جدول الاقساط <b class='num'>"+
+    fmt(acc.totals.scheduleRemaining)+"</b> - مجموع ارصدة الموظفين <b class='num'>"+
+    fmt(acc.totals.balances)+"</b> = <b class='num'>"+fmt(acc.totals.checkDiff)+"</b>"+
+    (Math.abs(acc.totals.checkDiff)<0.005?' <span class="badge ok">صفر ✓</span>'
+      :' <span class="badge alert">فرق! راجع</span>')+
+    " · توقع ست فترات + مجدول بعدها + موقوف - المتبقي = <b class='num'>"+
+    fmt(acc.totals.forecastCheckDiff)+"</b>.";
+  $("advance-aging-table").querySelector("tbody").innerHTML=acc.buckets.map(function(b){
+    return "<tr><td>"+esc(b.label)+"</td><td class='num'>"+b.count+"</td>"+numCell(b.amount)+"</tr>";
+  }).join("");
+  $("advance-aging-table").querySelector("tfoot").innerHTML=
+    "<tr><td>الاجمالي</td><td class='num'>"+acc.installments.length+"</td>"+
+    numCell(acc.totals.agingTotal)+"</tr>";
+  $("advance-overdue-alerts").innerHTML=acc.overdue.length?acc.overdue.slice(0,8).map(function(r){
+      return '<li class="'+(r.monthsOverdue>=2?"bad":"warn")+'">'+
+        (r.monthsOverdue>=2?"⛔ ":"⚠ ")+esc(r.name)+" ("+esc(r.code)+") قسط فترة "+
+        esc(r.period)+" متاخر "+r.monthsOverdue+" فترة ومتبقيه "+fmt(r.remaining)+".</li>";
+    }).join("")+(acc.overdue.length>8?'<li class="warn">وفيه '+(acc.overdue.length-8)+
+      ' قسط متاخر اخر في الجدول تحت.</li>':"")
+    :'<li class="ok">لا توجد اقساط متاخرة غير موقوفة في فترة '+esc(state.period)+'. ✓</li>';
+  $("advance-overdue-table").querySelector("tbody").innerHTML=acc.overdue.length?
+    acc.overdue.map(function(r){
+      var label=r.bucket==="overdue1"?"متاخر فترة واحدة":"متاخر فترتين او اكثر";
+      return "<tr><td>"+esc(r.code)+"</td><td>"+esc(r.name)+"</td><td>"+esc(r.branch)+
+        "</td><td class='num'>"+esc(r.period)+"</td><td class='num'>"+r.monthsOverdue+"</td>"+
+        numCell(r.amount)+numCell(r.remaining)+
+        '<td><span class="badge '+(r.monthsOverdue>=2?"alert":"warnb")+'">'+label+"</span></td></tr>";
+    }).join("")
+    :'<tr><td colspan="8" class="empty">لا توجد متاخرات. الاقساط الموقوفة تظهر منفصلة في الاعمار وجدول الموظفين.</td></tr>';
+  $("advance-overdue-table").querySelector("tfoot").innerHTML=
+    "<tr><td colspan='6'>اجمالي المتاخر</td>"+numCell(acc.totals.overdue)+"<td></td></tr>";
+  $("advance-forecast-table").querySelector("tbody").innerHTML=acc.forecast.map(function(r){
+    return "<tr><td class='num'>"+esc(r.period)+"</td>"+numCell(r.scheduled)+
+      numCell(r.overdueCarried)+numCell(r.held)+numCell(r.totalExpected)+
+      "<td class='num'>"+r.count+"</td></tr>";
+  }).join("");
+  $("advance-forecast-table").querySelector("tfoot").innerHTML=
+    "<tr><td>اجمالي ست فترات</td>"+
+    numCell(acc.forecast.reduce(function(sum,r){return sum+r.scheduled;},0))+
+    numCell(acc.totals.overdue)+
+    numCell(acc.forecast.reduce(function(sum,r){return sum+r.held;},0))+
+    numCell(acc.totals.forecastTotal)+"<td></td></tr>"+
+    "<tr><td>بعد ست فترات</td>"+numCell(acc.totals.beyondHorizon)+
+    "<td></td>"+numCell(acc.totals.heldBeyondHorizon)+"<td></td><td></td></tr>";
+  $("advance-employee-table").querySelector("tbody").innerHTML=acc.balances.length?
+    acc.balances.map(function(r){
+      return "<tr><td>"+esc(r.code)+"</td><td>"+esc(r.name)+"</td><td>"+esc(r.branch)+"</td>"+
+        numCell(r.baseSalary)+numCell(r.balance)+
+        "<td class='num'>"+(r.balancePct==null?"لا اساس":fmt(r.balancePct)+"%")+"</td>"+
+        "<td>"+(r.nextDuePeriod?"<span class='num'>"+esc(r.nextDuePeriod)+"</span> · "+
+          "<span class='num'>"+fmt(r.nextDueAmount)+"</span>":"— موقوف فقط")+"</td>"+
+        numCell(r.overdueAmount)+numCell(r.heldAmount)+"<td>"+
+        (r.alerts.length?r.alerts.map(function(a){
+          return '<span class="badge warnb">'+esc(a)+"</span>";}).join(" ")
+          :'<span class="badge ok">سليم</span>')+"</td></tr>";
+    }).join("")
+    :'<tr><td colspan="10" class="empty">لا يوجد متبقي مفتوح من سلف مصروفة.</td></tr>';
+  $("advance-employee-table").querySelector("tfoot").innerHTML=
+    "<tr><td colspan='4'>الاجمالي</td>"+numCell(acc.totals.balances)+
+    "<td></td><td></td>"+numCell(acc.totals.overdue)+numCell(acc.totals.held)+
+    "<td>حد التنبيه "+esc(acc.thresholdPct)+"%</td></tr>";
+
   /* Period approval / variance / bank transfer v4 (all employees, no filter) */
   var PERIOD_LABEL={draft:"مسودة",prepared:"تم التجهيز",reviewed:"تمت المراجعة",
     approved:"معتمدة",locked:"مقفلة"};
@@ -1795,6 +2101,7 @@ function render(){
   $("set-min-net").value = state.settings.minNetPct;
   $("set-advance-limit").value = state.settings.advanceLimitPct;
   $("set-variance-threshold").value = state.settings.varianceThresholdPct;
+  $("set-balance-alert").value = state.settings.balanceAlertPct;
   renderPayslip();
 }
 function payslipHTML(emp){
@@ -2155,7 +2462,7 @@ $("settings-form").addEventListener("submit", function(ev){
       Math.min(100, Math.max(0, Number($("set-min-net").value)||0))!==Number(state.settings.minNetPct) ||
       Math.max(0, Number($("set-advance-limit").value)||0)!==Number(state.settings.advanceLimitPct))){
     alert(periodEditError(state.periodMeta,state.period)+
-      " تغيير افتراضات الحساب ممنوع اثناء القفل، وحد مقارنة الفترة وحده قابل للتعديل."); return;
+      " تغيير افتراضات الحساب ممنوع اثناء القفل، وحدا مقارنة الفترة وتنبيه متبقي السلف وحدهما قابلان للتعديل."); return;
   }
   state.settings.standardDays = Math.max(1, Number($("set-standard-days").value)||30);
   state.settings.advanceWarnPct = Math.max(0, Number($("set-warn-pct").value)||0);
@@ -2163,6 +2470,7 @@ $("settings-form").addEventListener("submit", function(ev){
   state.settings.minNetPct = Math.min(100, Math.max(0, Number($("set-min-net").value)||0));
   state.settings.advanceLimitPct = Math.max(0, Number($("set-advance-limit").value)||0);
   state.settings.varianceThresholdPct = Math.max(0, Number($("set-variance-threshold").value)||0);
+  state.settings.balanceAlertPct = Math.max(0, Number($("set-balance-alert").value)||0);
   saveState(); render(); alert("اتحفظت الافتراضات واتطبقت على كل الحسابات.");
 });
 function loadSample(){
@@ -2524,6 +2832,43 @@ $("btn-export-excel").addEventListener("click", function(){
      headers:["الوقت","الفترة","الخطوة","من","الى","المسؤول","السبب"],
      rows:(state.auditLog||[]).map(function(a){return [a.at,a.period,a.action,a.from,a.to,a.actor,a.reason||""];}),
      totalRow:-1},
+    (function(){
+      var acc=advanceControlCenter(state.employees,state.advanceRequests,state.period,state.settings);
+      var rows=[];
+      rows.push(["ملخص","", "اجمالي المتبقي المفتوح","",acc.totals.balances,
+        acc.installments.length,acc.totals.overdue,acc.totals.held,acc.totals.forecastTotal,
+        "","","فحص صفري: متبقي الجدول - ارصدة الموظفين = "+acc.totals.checkDiff]);
+      rows.push(["ملخص","","مستحق هذه الفترة","",acc.totals.dueThisPeriod,
+        "","","","","","","حد تنبيه المتبقي "+acc.thresholdPct+"% من الاساسي - سياسة داخلية"]);
+      acc.buckets.forEach(function(b){
+        rows.push(["اعمار الاقساط",state.period,b.label,"",b.amount,b.count,
+          "","","","","",b.key==="held"?"موقوف منفصل عن المستحق والمتاخر":""]);
+      });
+      acc.overdue.forEach(function(r){
+        rows.push(["متاخرات",r.period,r.name+" ("+r.code+")",r.branch,r.remaining,1,
+          r.remaining,"","","","متاخر "+r.monthsOverdue+" فترة",
+          r.bucket==="overdue1"?"متاخر فترة واحدة":"متاخر فترتين او اكثر"]);
+      });
+      acc.forecast.forEach(function(r){
+        rows.push(["توقع الاسترداد",r.period,"توقع فترة "+r.period,"",r.scheduled,r.count,
+          r.overdueCarried,r.held,r.totalExpected,"","",
+          r.overdueCarried?"المتاخر مرحل في اول فترة فقط":""]);
+      });
+      rows.push(["توقع الاسترداد","","بعد ست فترات","",acc.totals.beyondHorizon,
+        "","",acc.totals.heldBeyondHorizon,"","","","مجدول وموقوف بعد افق التوقع"]);
+      acc.balances.forEach(function(r){
+        rows.push(["متبقي موظف وتنبيهات",r.code,r.name,r.branch,r.balance,
+          r.installmentCount,r.overdueAmount,r.heldAmount,"",
+          r.balancePct==null?"لا اساس":r.balancePct,
+          r.nextDuePeriod?(r.nextDuePeriod+" : "+r.nextDueAmount):"موقوف فقط",
+          r.alerts.length?r.alerts.join("؛ "):"سليم"]);
+      });
+      return {name:"مركز متابعة السلف",
+        headers:["القسم","الفترة او الكود","الاسم او البند","الفرع","المبلغ او المجدول",
+          "عدد الاقساط","متاخر","موقوف","الاجمالي المتوقع",
+          "نسبة المتبقي من الاساسي %","المستحق التالي","تنبيهات وملاحظات"],
+        rows:rows,totalRow:0};
+    })(),
     {name:"فحوصات صفرية",
      headers:["الفحص","الفرق"],
      rows:zeroChecks(s).map(function(c){return [c.label,c.diff];}),
@@ -2540,7 +2885,7 @@ $("btn-export-excel").addEventListener("click", function(){
 });
 /* ===== v2 JSON backup / restore ===== */
 $("btn-backup").addEventListener("click", function(){
-  var payload={app:"payroll-advances-control", version:4,
+  var payload={app:"payroll-advances-control", version:5,
     exportedAt:new Date().toISOString(), state:state};
   var blob=new Blob([JSON.stringify(payload,null,2)],
     {type:"application/json;charset=utf-8"});

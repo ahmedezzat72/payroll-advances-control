@@ -5,6 +5,16 @@
 > الصورة اللي فوق **رسم توضيحي** مولد من أرقام SAMPLE — مش لقطة شاشة من النظام.
 > بيانات SAMPLE الاختيارية خيالية ومُعلَمة بوضوح؛ المستخدم الجديد يبدأ فارغًا ببياناته.
 
+## الاصدار v5 مركز متابعة السلف — 2026-12-29
+
+- تبويب مركز متابعة السلف على كل الموظفين بدون تصفية، مقارنة بفترة المرتبات المختارة: بطاقات اجمالي المتبقي المفتوح والمستحق هذه الفترة والمتاخر والموقوف وتوقع ست فترات وعدد الموظفين بتنبيه.
+- اعمار الاقساط المتبقية من السلف المصروفة فقط: غير مستحق بعد، مستحق هذه الفترة، متاخر فترة واحدة، متاخر فترتين او اكثر، والموقوف منفصل دائما عن المستحق والمتاخر. قائمة الاقساط المتاخرة مرتبة بالاقدم مع شهور التاخر، وتنبيهات مختصرة فوقها.
+- توقع استرداد لست فترات تبدأ بالفترة الحالية: مجدول كل فترة، المتاخر مرحل في اول فترة فقط حتى لا يتكرر، الموقوف معروض منفصلا ولا يدخل الاجمالي المتوقع، والمجدول والموقوف بعد افق الست فترات ظاهرين في صف ختامي.
+- فحص متبقي كل موظف صاحب رصيد مفتوح: اجمالي المتبقي ونسبته من الاساسي والمستحق التالي والمتاخر والموقوف، مع تنبيه عند تجاوز حد قابل للتعديل من الاعدادات (الافتراضي 100% من الاساسي، سياسة داخلية للتنبيه فقط) او وجود قسط متاخر او موقوف. فحص صفري يطابق مجموع متبقي جدول الاقساط بمجموع ارصدة الموظفين، وفحص ثان للتوقع مع ما بعده والموقوف.
+- تصدير Excel من التطبيق فيه شيت مركز متابعة السلف (ملخص واعمار ومتاخرات وتوقع وصفوف متبقي وتنبيهات لكل موظف). ملف Excel المرافق فيه الشيت نفسه بجدول اقساط اصفر للادخال ومعادلات حية للاعمار والتوقع والارصدة والتنبيهات والمستحق التالي، وفحصان صفريان اضافيان.
+- النسخة الاحتياطية JSON اصبحت version 5، والنسخ القديمة تترحل تلقائيا بحد تنبيه افتراضي بدون فقد بيانات.
+- لا حساب لضرائب كسب العمل او التأمينات الاجتماعية في اي جزء من الاصدار، وحد التنبيه ليس حكما قانونيا.
+
 ## الاصدار v4 اعتماد فترة ومقارنة وتحويل بنكي — 2026-12-28
 
 - اعتماد فترة بسير واضح: تجهيز ثم مراجعة ثم اعتماد باسم مختلف عن المعد ثم قفل، وكل خطوة في سجل تدقيق بالاسم والوقت.
@@ -84,6 +94,7 @@ https://ahmedezzat72.github.io/payroll-advances-control/
 | طلبات سلف واسترداد | طلب واعتماد مرحلتين وجدول وحارس صافي بسياسة داخلية |
 | مقارنة الفترات | الحالي مقابل السابق لكل موظف وفرع مع تعليم فوق الحد وسبب |
 | تحويل بنكي | قيمة التحويل والاستثناءات وفحص الاجمالي مقابل صافي الكشف |
+| مركز متابعة السلف | اعمار الاقساط والمتاخرات وتوقع ست فترات ومتبقي كل موظف وتنبيهاته بمعادلات حية من جدول اقساط |
 | فحوصات | فروق صفرية لازم تطلع صفر قبل اعتماد الكشف |
 
 ## بداية سريعة
@@ -110,7 +121,7 @@ python3 tests/run_tests.py
 ```
 
 افتراضات قابلة للتعديل (في التطبيق من «الإعدادات»، وفي Excel من شيت «إعدادات»):
-**الأيام القياسية في الشهر** (الافتراضي 30) و**نسبة تحذير السلف من الأساسي** (الافتراضي 50%).
+**الأيام القياسية في الشهر** (الافتراضي 30) و**نسبة تحذير السلف من الأساسي** (الافتراضي 50%) و**حد تنبيه متبقي السلف من الاساسي** (الافتراضي 100%، سياسة داخلية للتنبيه في مركز متابعة السلف).
 
 > ⚠️ **تنبيه قانوني مهم:** ده نظام تشغيلي بافتراضات قابلة للتعديل لإدارة السلف والخصومات وحساب صافي تقريبي
 > بافتراضات قابلة للتعديل. هو **لا يحسب** ضرائب كسب العمل ولا التأمينات الاجتماعية ولا أي استقطاعات
@@ -122,7 +133,7 @@ python3 tests/run_tests.py
 قبل اعتماد الكشف، الفروق دي كلها لازم تساوي **صفر** (في التطبيق وExcel معًا):
 الإجمالي − الاستقطاعات − الصافي · مجموع الفروع − الإجمالي العام ·
 مجموع الأقسام − الإجمالي العام · مجموع سجل السلف والخصومات − استقطاعات الكشف ·
-سلف السجل − سلف الكشف · المرحلة في السجل − المرحلة في الكشف.
+سلف السجل − سلف الكشف · المرحلة في السجل − المرحلة في الكشف · مجموع فئات الاعمار − متبقي جدول الاقساط · متبقي جدول الاقساط − مجموع ارصدة الموظفين في مركز متابعة السلف.
 
 ## نطاق صادق — إيه اللي النظام ده مش هو
 
@@ -133,7 +144,7 @@ python3 tests/run_tests.py
 
 ## English summary
 
-**PayrollDesk v4 (2026-12-28)** adds period approval and locking (prepare, review, approve by someone other than the preparer, lock; documented unlock with reason and an audit log; locked periods block work-day/bonus/overtime and ledger edits), a current-vs-previous period variance report per employee and branch with an editable flag threshold and reason fields (also an Excel export sheet), and a bank-transfer CSV for approved/locked periods with a total/check row and missing-bank exceptions never silently dropped. Optional bank name/account fields with Arabic/English import headers and old-backup migration. The Excel companion gained variance and bank-transfer sheets; it records period status manually and does not itself enforce the lock. v3 (2026-12-27) added advance requests. PayrollDesk is a real-use payroll, advances & deductions
+**PayrollDesk v5 (2026-12-29)** adds an advance control center: aging buckets for open installments of disbursed advances (not yet due, due this period, overdue 1 period, overdue 2+ periods, held always separate), an oldest-first overdue list, a 6-period recovery forecast starting at the current period with overdue carried into the first period only and held shown separately, and a per-employee remaining-balance check against base salary with alerts for exceeding an editable internal threshold (default 100%), overdue, or held installments, plus zero checks tying schedule remaining to employee balances. It is a sheet in the Excel export and a live-formula sheet in the companion workbook; backup JSON is version 5 with old backups migrated. v4 (2026-12-28) adds period approval and locking (prepare, review, approve by someone other than the preparer, lock; documented unlock with reason and an audit log; locked periods block work-day/bonus/overtime and ledger edits), a current-vs-previous period variance report per employee and branch with an editable flag threshold and reason fields (also an Excel export sheet), and a bank-transfer CSV for approved/locked periods with a total/check row and missing-bank exceptions never silently dropped. Optional bank name/account fields with Arabic/English import headers and old-backup migration. The Excel companion gained variance and bank-transfer sheets; it records period status manually and does not itself enforce the lock. v3 (2026-12-27) added advance requests. PayrollDesk is a real-use payroll, advances & deductions
 control suite: empty start for new users with optional labelled SAMPLE data,
 double-confirmation reset, monthly payroll periods, advance approval statuses
 and deduction subtypes, Excel/CSV import with preview and numbered errors,

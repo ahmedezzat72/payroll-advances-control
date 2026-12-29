@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-PayrollDesk v4 — Payroll, Advances & Deductions Control (real-use, SAMPLE seed)
+PayrollDesk v5 — Payroll, Advances & Deductions Control (real-use, SAMPLE seed)
 Standalone openpyxl builder for payroll-advances-control.xlsx
 
 Usage:  python3 build_workbook.py [output.xlsx]
@@ -154,6 +154,7 @@ rows = [
     ("تنبيهات", "صافي سالب، أو سلف عدت نسبة التحذير من الأساسي (قابلة للتعديل في الإعدادات) — بتظهر في عمود التنبيه."),
     ("شهر جديد", "غير «فترة المرتبات» في شيت «إعدادات» لشهر جديد (YYYY-MM)، عدل أيام العمل/المكافآت/الأوفرتايم، "
                  "وسجل قيود الشهر بتاريخها — الكشف يحسب قيود الفترة المختارة فقط."),
+    ("v5 مركز متابعة السلف (2026-12-29)", "شيت مركز متابعة السلف: اعمار الاقساط المتبقية مقارنة بفترة الاعدادات (غير مستحق بعد، مستحق هذه الفترة، متاخر فترة، متاخر فترتين او اكثر، موقوف منفصل)، توقع استرداد ست فترات تبدأ بالفترة الحالية والمتاخر مرحل في اول فترة، ومتبقي كل موظف مقابل اساسيه مع تنبيهات التجاوز والتاخر والايقاف. جدول الاقساط اسفل الشيت اصفر للادخال والباقي معادلات حية. حد التنبيه سياسة داخلية وليس حسابا قانونيا."),
     ("v4 اعتماد فترة ومقارنة وتحويل بنكي (2026-12-28)", "في تطبيق الويب: تجهيز ثم مراجعة ثم اعتماد باسم مختلف عن المعد ثم قفل يمنع التعديل، وفتح القفل بسبب في سجل تدقيق. شيت مقارنة الفترات يقارن الحالي بالسابق ويعلم التغير فوق الحد مع سبب، وشيت تحويل بنكي يبين الجاهز والاستثناءات وفحص الاجمالي. ملف Excel لا يفرض القفل بنفسه، القفل الفعلي في تطبيق الويب."),
     ("v3 طلبات سلف واسترداد (2026-12-27)", "طلب باعتماد مدير ثم مالية باسمين مختلفين وصرف منفصل وجدول اقساط وحارس صافي بسياسة داخلية قابلة للتعديل. النسب ليست حكما قانونيا."),
     ("v2 للاستخدام الفعلي (2026-12-27)", "حالة اعتماد لكل قيد (معتمدة/بانتظار الاعتماد/مرفوضة — المعتمدة فقط تُخصم)، "
@@ -209,6 +210,9 @@ put(ws, 12, 3, "اسم من اعتمد الفترة، ولازم يختلف عن
 put(ws, 13, 1, "سبب فتح القفل ان وجد", font=BOLD)
 put(ws, 13, 2, None, fill=YELLOW, align=CENTER)
 put(ws, 13, 3, "اكتب سبب فتح القفل هنا للتوثيق، والسجل الكامل في تطبيق الويب.")
+put(ws, 14, 1, "حد تنبيه متبقي السلف من الاساسي (%) سياسة داخلية", font=BOLD)
+put(ws, 14, 2, 100, fill=YELLOW, fmt='0.00', align=CENTER)
+put(ws, 14, 3, "مركز متابعة السلف ينبه لو اجمالي متبقي الموظف عدى النسبة دي من اساسيه. تنبيه داخلي فقط.")
 note_row(ws, 15, 3, "دي افتراضات تشغيلية بتاعتك — غيرها وهتتطبق على كل المعادلات فورًا.")
 note_row(ws, 16, 3, DISCLAIMER, font=Font(name="Calibri", size=11, bold=True, color="B3261E"))
 ws.freeze_panes = "A3"
@@ -219,6 +223,7 @@ PERIOD = "إعدادات!$B$5"   # payroll period YYYY-MM
 CAP = "إعدادات!$B$6"
 FLOOR = "إعدادات!$B$7"
 VARTH = "إعدادات!$B$9"
+BALALERT = "إعدادات!$B$14"
 
 # ------------------------------------------------------------------ موظفون
 ws = sheet(wb, "موظفون", [10, 22, 18, 18, 26, 16, 13, 14, 14, 18, 24])
@@ -507,6 +512,163 @@ note_row(ws, tr + 4, 9, "الاستثناءات لا تحذف بصمت: من ب�
                         "حالة الفترة في الاعدادات تسجيل يدوي هنا والقفل الفعلي في التطبيق.")
 ws.sheet_properties.tabColor = GOLD
 
+# ------------------------------------------------- مركز متابعة السلف v5
+# Installment table (yellow inputs) drives aging / forecast / balances
+# with live formulas. SAMPLE rows mirror the one disbursed SAMPLE advance.
+ws = sheet(wb, "مركز متابعة السلف",
+           [13, 20, 16, 15, 14, 13, 13, 12, 15, 20, 14, 34, 13, 18])
+title_row(ws, 1, 14, "مركز متابعة السلف v5 — اعمار ومتاخرات وتوقع استرداد ومتبقي موظف | SAMPLE")
+INST_FIRST, INST_LAST = 48, 77          # 30 installment capacity rows
+INST = f"$I${INST_FIRST}:$I${INST_LAST}"       # remaining
+INST_CODE = f"$A${INST_FIRST}:$A${INST_LAST}"
+INST_DUE = f"$D${INST_FIRST}:$D${INST_LAST}"
+INST_HELD = f"$H${INST_FIRST}:$H${INST_LAST}"
+INST_BUCKET = f"$J${INST_FIRST}:$J${INST_LAST}"
+INST_IDX = f"$M${INST_FIRST}:$M${INST_LAST}"
+# --- aging summary rows 2-9
+put(ws, 2, 1, "اعمار الاقساط المتبقية مقارنة بفترة الاعدادات", fill=TOTAL_FILL, font=BOLD)
+header_row(ws, 3, ["فئة العمر", "عدد الاقساط", "المبلغ المتبقي", "ملاحظة"] + [""] * 9)
+AGING = [("غير مستحق بعد", "استحقاقه بعد الفترة الحالية"),
+         ("مستحق هذه الفترة", "غير موقوف ويستحق في الفترة الحالية"),
+         ("متاخر فترة واحدة", "غير موقوف وفاتت فترة واحدة"),
+         ("متاخر فترتين او اكثر", "غير موقوف وفاتت فترتان او اكثر"),
+         ("موقوف", "منفصل دائما عن المستحق والمتاخر والتوقع")]
+for i, (label, note) in enumerate(AGING):
+    r = 4 + i
+    put(ws, r, 1, label, font=BOLD)
+    put(ws, r, 2, f'=COUNTIFS({INST_BUCKET},$A{r},{INST},">0")', fill=BLUE, align=CENTER)
+    put(ws, r, 3, f'=SUMIFS({INST},{INST_BUCKET},$A{r})', fill=BLUE, fmt=MONEY)
+    put(ws, r, 4, note)
+put(ws, 9, 1, "اجمالي المتبقي", fill=TOTAL_FILL, font=BOLD)
+put(ws, 9, 2, "=SUM(B4:B8)", fill=BLUE, font=BOLD, align=CENTER)
+put(ws, 9, 3, "=SUM(C4:C8)", fill=BLUE, fmt=MONEY, font=BOLD)
+put(ws, 9, 4, "لازم يساوي مجموع متبقي جدول الاقساط تحت وارصدة الموظفين — الفحص في شيت فحوصات.")
+AGING_TOTAL_ROW = 9
+# --- 6-period forecast rows 11-20
+put(ws, 11, 1, "توقع الاسترداد — ست فترات تبدأ بالفترة الحالية", fill=TOTAL_FILL, font=BOLD)
+header_row(ws, 12, ["الفترة", "مجدول", "متاخر مرحل", "موقوف", "الاجمالي المتوقع",
+                    "عدد الاقساط المجدولة"] + [""] * 7)
+for i in range(6):
+    r = 13 + i
+    put(ws, r, 1,
+        f'=TEXT(DATE(VALUE(LEFT({PERIOD},4)),VALUE(MID({PERIOD},6,2))+{i},1),"YYYY-MM")',
+        fill=BLUE, align=CENTER, font=BOLD)
+    put(ws, r, 2, f'=SUMIFS({INST},{INST_DUE},$A{r},{INST_HELD},"لا")', fill=BLUE, fmt=MONEY)
+    put(ws, r, 3, "=ROUND($C$6+$C$7,2)" if i == 0 else 0, fill=BLUE, fmt=MONEY)
+    if i == 0:
+        put(ws, r, 4, f'=SUMPRODUCT(({INST_HELD}="نعم")*({INST_DUE}<>"")*'
+                      f'({INST_DUE}<=$A{r}),{INST})', fill=BLUE, fmt=MONEY)
+    else:
+        put(ws, r, 4, f'=SUMIFS({INST},{INST_DUE},$A{r},{INST_HELD},"نعم")',
+            fill=BLUE, fmt=MONEY)
+    put(ws, r, 5, f"=ROUND($B{r}+$C{r},2)", fill=BLUE, fmt=MONEY, font=BOLD)
+    put(ws, r, 6, f'=COUNTIFS({INST_DUE},$A{r},{INST_HELD},"لا",{INST},">0")',
+        fill=BLUE, align=CENTER)
+put(ws, 19, 1, "اجمالي ست فترات", fill=TOTAL_FILL, font=BOLD)
+for col in (2, 3, 4, 5):
+    L = get_column_letter(col)
+    put(ws, 19, col, f"=SUM({L}13:{L}18)", fill=BLUE, fmt=MONEY, font=BOLD)
+put(ws, 20, 1, "بعد ست فترات", fill=TOTAL_FILL, font=BOLD)
+put(ws, 20, 2, f'=SUMPRODUCT(({INST_HELD}="لا")*({INST_DUE}>$A$18),{INST})',
+    fill=BLUE, fmt=MONEY, font=BOLD)
+put(ws, 20, 4, f'=SUMPRODUCT(({INST_HELD}="نعم")*({INST_DUE}>$A$18),{INST})',
+    fill=BLUE, fmt=MONEY, font=BOLD)
+put(ws, 20, 5, "الموقوف لا يدخل الاجمالي المتوقع")
+FORECAST_TOTAL_ROW = 19
+# --- per-employee balances rows 22-44
+put(ws, 22, 1, "متبقي كل موظف وتنبيهاته — حد التنبيه من الاعدادات", fill=TOTAL_FILL, font=BOLD)
+header_row(ws, 23, ["الكود", "الاسم", "الفرع", "الاساسي", "اجمالي المتبقي",
+                    "نسبته من الاساسي", "متاخر", "موقوف", "المستحق التالي",
+                    "مبلغ المستحق التالي", "تنبيهات", "", ""])
+BAL_FIRST, BAL_LAST = 24, 23 + EMP_ROWS
+for i in range(EMP_ROWS):
+    r = BAL_FIRST + i
+    er = 3 + i
+    guard = f'IF(موظفون!$A{er}="","",'
+    put(ws, r, 1, f'={guard}موظفون!$A{er})', fill=BLUE, align=CENTER)
+    put(ws, r, 2, f'={guard}موظفون!$B{er})', fill=BLUE)
+    put(ws, r, 3, f'={guard}موظفون!$C{er})', fill=BLUE)
+    put(ws, r, 4, f'={guard}موظفون!$F{er})', fill=BLUE, fmt=MONEY)
+    put(ws, r, 5, f'={guard}SUMIFS({INST},{INST_CODE},$A{r}))', fill=BLUE, fmt=MONEY, font=BOLD)
+    put(ws, r, 6, f'={guard}IF($D{r}>0,$E{r}/$D{r},""))', fill=BLUE, fmt='0.00%', align=CENTER)
+    put(ws, r, 7, f'={guard}SUMIFS({INST},{INST_CODE},$A{r},{INST_BUCKET},"متاخر*"))',
+        fill=BLUE, fmt=MONEY)
+    put(ws, r, 8, f'={guard}SUMIFS({INST},{INST_CODE},$A{r},{INST_HELD},"نعم"))',
+        fill=BLUE, fmt=MONEY)
+    # Next due = first listed non-held remaining installment for the employee
+    # (helper key in column N); keep each employee rows in due order.
+    put(ws, r, 9,
+        f'={guard}IFERROR(INDEX({INST_DUE},MATCH($A{r}&"|next",'
+        f'$N${INST_FIRST}:$N${INST_LAST},0)),""))',
+        fill=BLUE, align=CENTER)
+    put(ws, r, 10,
+        f'={guard}IF($I{r}="",0,SUMIFS({INST},{INST_CODE},$A{r},{INST_DUE},$I{r},{INST_HELD},"لا")))',
+        fill=BLUE, fmt=MONEY)
+    put(ws, r, 11,
+        f'={guard}IF($E{r}<=0,"",IF(AND($D{r}>0,$E{r}/$D{r}*100>{BALALERT}),'
+        f'"المتبقي فوق حد التنبيه ","")&IF(AND($D{r}<=0,$E{r}>0),"لا يوجد اساسي للمقارنة ","")&'
+        f'IF($G{r}>0,"يوجد قسط متاخر ","")&IF($H{r}>0,"يوجد قسط موقوف","")))',
+        fill=BLUE)
+BAL_TOTAL_ROW = BAL_LAST + 1
+put(ws, BAL_TOTAL_ROW, 2, "اجمالي ارصدة الموظفين", fill=TOTAL_FILL, font=BOLD)
+for col in (5, 7, 8):
+    L = get_column_letter(col)
+    put(ws, BAL_TOTAL_ROW, col, f"=SUM({L}{BAL_FIRST}:{L}{BAL_LAST})",
+        fill=BLUE, fmt=MONEY, font=BOLD)
+# --- installment schedule input rows 46-78
+put(ws, 46, 1, "جدول الاقساط — اصفر ادخال من طلبات السلف المصروفة، ازرق معادلة",
+    fill=TOTAL_FILL, font=BOLD)
+header_row(ws, 47, ["كود الموظف", "الاسم", "مرجع الطلب", "فترة الاستحقاق",
+                    "القسط", "نقدي", "مخصوم", "موقوف؟", "المتبقي",
+                    "فئة العمر", "شهور التاخر", "ملاحظة", "رقم الفترة",
+                    "مفتاح المستحق التالي"])
+SAMPLE_INSTALLMENTS = [("E01", "a1", "2027-01", 2000, 0, 0, "لا"),
+                       ("E01", "a1", "2027-02", 2000, 0, 0, "لا"),
+                       ("E01", "a1", "2027-03", 2000, 0, 0, "لا")]
+for i in range(INST_LAST - INST_FIRST + 1):
+    r = INST_FIRST + i
+    code, ref, due, amt, cash, applied, held = (
+        SAMPLE_INSTALLMENTS[i] if i < len(SAMPLE_INSTALLMENTS)
+        else ("", "", "", "", "", "", "لا"))
+    put(ws, r, 1, code or None, fill=YELLOW, align=CENTER)
+    put(ws, r, 2, f'=IF($A{r}="","",IFERROR(INDEX(موظفون!$B$3:$B${EMP_LAST},'
+                  f'MATCH($A{r},موظفون!$A$3:$A${EMP_LAST},0)),"كود غير موجود"))', fill=BLUE)
+    put(ws, r, 3, ref or None, fill=YELLOW, align=CENTER)
+    put(ws, r, 4, due or None, fill=YELLOW, align=CENTER)
+    put(ws, r, 5, amt if amt != "" else None, fill=YELLOW, fmt=MONEY)
+    put(ws, r, 6, cash if cash != "" else None, fill=YELLOW, fmt=MONEY)
+    put(ws, r, 7, applied if applied != "" else None, fill=YELLOW, fmt=MONEY)
+    put(ws, r, 8, held, fill=YELLOW, align=CENTER)
+    put(ws, r, 9, f'=IF($A{r}="","",ROUND(MAX(0,$E{r}-$F{r}-$G{r}),2))', fill=BLUE, fmt=MONEY)
+    diff = (f'((VALUE(LEFT({PERIOD},4))-VALUE(LEFT($D{r},4)))*12'
+            f'+VALUE(MID({PERIOD},6,2))-VALUE(MID($D{r},6,2)))')
+    put(ws, r, 10,
+        f'=IF(OR($A{r}="",$I{r}="",$I{r}<=0),"",IF($H{r}="نعم","موقوف",'
+        f'IF({diff}<0,"غير مستحق بعد",IF({diff}=0,"مستحق هذه الفترة",'
+        f'IF({diff}=1,"متاخر فترة واحدة","متاخر فترتين او اكثر")))))',
+        fill=BLUE, align=CENTER)
+    put(ws, r, 11, f'=IF(OR($A{r}="",$H{r}="نعم",$I{r}="",$I{r}<=0),0,MAX(0,{diff}))',
+        fill=BLUE, align=CENTER)
+    put(ws, r, 12, "قسط SAMPLE من سلفة مصروفة" if code else None, fill=YELLOW)
+    put(ws, r, 13, f'=IF($D{r}="","",VALUE(LEFT($D{r},4))*12+VALUE(MID($D{r},6,2))-1)',
+        fill=BLUE, align=CENTER)
+    put(ws, r, 14, f'=IF(AND($A{r}<>"",$I{r}>0,$H{r}="لا"),$A{r}&"|next","")',
+        fill=BLUE, align=CENTER)
+INST_TOTAL_ROW = INST_LAST + 1
+put(ws, INST_TOTAL_ROW, 4, "مجموع متبقي الجدول", fill=TOTAL_FILL, font=BOLD)
+put(ws, INST_TOTAL_ROW, 9, f"=SUM(I{INST_FIRST}:I{INST_LAST})", fill=BLUE,
+    fmt=MONEY, font=BOLD)
+ws.auto_filter.ref = f"A47:N{INST_LAST}"
+ws.freeze_panes = "A3"
+ws.print_title_rows = "1:2"
+note_row(ws, INST_TOTAL_ROW + 2, 14,
+         "الموقوف منفصل دائما: لا يدخل المتاخر ولا الاجمالي المتوقع. المتاخر المرحل يظهر في اول فترة توقع فقط. "
+         "رتب اقساط كل موظف بترتيب الاستحقاق لان المستحق التالي هنا اول قسط غير موقوف متبقي في الجدول. "
+         "حد تنبيه المتبقي سياسة داخلية من الاعدادات وليس حسابا قانونيا، ولا حساب لضرائب او تأمينات اجتماعية هنا.")
+ws.sheet_properties.tabColor = BURGUNDY
+CTRL = "'مركز متابعة السلف'"
+
+
 # ----------------------------------------------------------------- فحوصات
 ws = sheet(wb, "فحوصات", [58, 20, 22])
 title_row(ws, 1, 3, "فحوصات التوازن — الفرق لازم يساوي صفر قبل اعتماد الكشف")
@@ -536,6 +698,10 @@ checks = [
     ("تغير صافي المقارنة − (صافي حالي − صافي سابق) = صفر",
      f"='مقارنة الفترات'!O{VAR_TOTAL_ROW}-('مقارنة الفترات'!G{VAR_TOTAL_ROW}"
      f"-'مقارنة الفترات'!K{VAR_TOTAL_ROW})"),
+    ("مجموع فئات الاعمار − متبقي جدول الاقساط = صفر",
+     f"={CTRL}!C{AGING_TOTAL_ROW}-{CTRL}!I{INST_TOTAL_ROW}"),
+    ("متبقي جدول الاقساط − مجموع ارصدة الموظفين = صفر",
+     f"={CTRL}!I{INST_TOTAL_ROW}-{CTRL}!E{BAL_TOTAL_ROW}"),
     ("عدد موظفين الفروع − عدد موظفين الكشف = صفر",
      f"='ملخص فروع'!B{branch_total_row}-SUMPRODUCT(--({PAY}!A3:A{PAY_LAST}<>\"\"))"),
 ]
@@ -556,7 +722,7 @@ ws.freeze_panes = "A3"
 ws.sheet_properties.tabColor = "2E7D5B"
 
 wb.properties.creator = "Ahmed Ezzat Ahmed"
-wb.properties.title = "PayrollDesk v4 — Payroll, Advances & Deductions Control"
+wb.properties.title = "PayrollDesk v5 — Payroll, Advances & Deductions Control"
 wb.properties.description = ("Fictional SAMPLE payroll/advances workbook. Editable assumptions; "
                              "does not calculate statutory taxes or social insurance.")
 wb.active = wb["شرح"]

@@ -79,6 +79,18 @@ check("html v4: period lock + variance + bank hooks",
                               "emp-bank-name", "emp-bank-account", "btn-export-bank",
                               "audit-log", "variance-threshold", "مقارنة الفترات",
                               "تحويل بنكي", "migrateLegacyState"]))
+check("readme v5: version note 2026-12-29 + control center",
+      "الاصدار v5 مركز متابعة السلف — 2026-12-29" in readme
+      and "توقع استرداد لست فترات" in readme and "version 5" in readme)
+check("html v5: advance control center hooks + backup v5",
+      all(k in html for k in ["panel-advance-control", "tab-advance-control",
+                              "advanceControlCenter", "advanceAgingBuckets",
+                              "overdueInstallments", "recoveryForecast",
+                              "employeeAdvanceBalances", "set-balance-alert",
+                              "advance-aging-table", "advance-overdue-table",
+                              "advance-forecast-table", "advance-employee-table",
+                              "مركز متابعة السلف", "version:5"])
+      and "PayrollDesk v5" in html)
 check("arabic text has no shadda in html/readme",
       "\u0651" not in html and "\u0651" not in readme)
 check("html v4: lock guards at edit points",
@@ -260,6 +272,46 @@ const impBankEn=mapImportRows([
  ['code','name','branch','department','base_salary','work_days','bank_name','iban'],
  ['B2','Emp','A','D','9000','30','Test Bank','EG888']],uidFn);
 out.impBankEn=[impBankEn.employees[0].bankName,impBankEn.employees[0].bankAccount];
+// v5 advance control center: aging / overdue / forecast / balances
+const cEmps=[
+ {id:'c1',code:'C1',name:'One',branch:'North',department:'D',baseSalary:10000},
+ {id:'c2',code:'C2',name:'Two',branch:'South',department:'D',baseSalary:5000},
+ {id:'c3',code:'C3',name:'Three',branch:'South',department:'D',baseSalary:8000}];
+const cReqs=[
+ {id:'r1',employeeId:'c1',status:'disbursed',schedule:[
+   {period:'2026-09',amount:1000,cashPaid:200,applied:300,held:false},
+   {period:'2026-11',amount:1000,cashPaid:0,applied:0,held:false},
+   {period:'2026-12',amount:1000,cashPaid:0,applied:400,held:false},
+   {period:'2027-01',amount:1000,cashPaid:0,applied:0,held:true},
+   {period:'2027-02',amount:1000,cashPaid:0,applied:0,held:false},
+   {period:'2027-08',amount:2000,cashPaid:0,applied:0,held:false}]},
+ {id:'r2',employeeId:'c2',status:'disbursed',schedule:[
+   {period:'2026-10',amount:3000,cashPaid:0,applied:0,held:true},
+   {period:'2027-03',amount:4000,cashPaid:0,applied:0,held:false}]},
+ {id:'r3',employeeId:'c3',status:'requested',schedule:[
+   {period:'2026-01',amount:9999,cashPaid:0,applied:0,held:false}]},
+ {id:'r4',employeeId:'c3',status:'closed',schedule:[
+   {period:'2026-01',amount:500,cashPaid:0,applied:0,held:false}]},
+ {id:'r5',employeeId:'c3',status:'disbursed',schedule:[
+   {period:'2026-12',amount:500,cashPaid:500,applied:0,held:false}]}];
+const acc=advanceControlCenter(cEmps,cReqs,'2026-12',{balanceAlertPct:100});
+out.accBuckets=acc.buckets.map(b=>[b.key,b.count,b.amount]);
+out.accOverdue=acc.overdue.map(r=>[r.period,r.remaining,r.monthsOverdue,r.bucket]);
+out.accForecast=acc.forecast.map(r=>[r.period,r.scheduled,r.overdueCarried,r.held,r.totalExpected,r.count]);
+out.accBalances=acc.balances.map(r=>[r.code,r.balance,r.balancePct,r.nextDuePeriod,
+  r.nextDueAmount,r.overdueAmount,r.heldAmount,r.alertCodes]);
+out.accTotals=acc.totals;
+out.accThreshold50=employeeAdvanceBalances(cEmps,cReqs,'2026-12',{balanceAlertPct:50})
+  .map(r=>[r.code,r.alertCodes]);
+out.periodDiffs=[periodDiffMonths('2026-11','2026-12'),periodDiffMonths('2026-12','2026-12'),
+  periodDiffMonths('2027-02','2026-12'),periodDiffMonths('bad','2026-12')];
+const seedAcc=advanceControlCenter(SEED.employees,SEED.advanceRequests,'2026-12',SEED.settings);
+out.seedAcc=[seedAcc.totals.balances,seedAcc.totals.notYetDue,seedAcc.totals.overdue,
+  seedAcc.totals.forecastTotal,seedAcc.totals.checkDiff,
+  seedAcc.balances.map(r=>[r.code,r.balance,r.balancePct,r.nextDuePeriod,r.alertCodes]),
+  seedAcc.forecast.map(r=>r.totalExpected)];
+out.badBalanceAlertErrs=validateStateData({employees:SEED.employees,entries:SEED.entries,
+  settings:{standardDays:30,balanceAlertPct:-1},period:'2026-12'}).length;
 out.xml=buildSpreadsheetML([{name:'كشف',headers:['الاسم','الصافي'],rows:[['أحمد',4100],['TOTAL',4100]],totalRow:1}],'PayrollDesk','فترة 2026-12');
 console.log(JSON.stringify(out));
 """
@@ -370,8 +422,48 @@ if js_result:
           and o["migrated"]["employees"][0]["bankAccount"] == ""
           and o["migrated"]["periodMeta"] == {} and o["migrated"]["auditLog"] == []
           and o["migrated"]["settings"]["varianceThresholdPct"] == 10
+          and o["migrated"]["settings"]["balanceAlertPct"] == 100
           and o["migrated"]["entries"][0]["status"] == "approved"
           and o["migratedValid"] == 0, str(o["migrated"]))
+    check("js v5: aging buckets incl held separate, non-disbursed excluded",
+          o["accBuckets"] == [["notYetDue", 3, 7000], ["dueThisPeriod", 1, 600],
+                              ["overdue1", 1, 1000], ["overdue2plus", 1, 500],
+                              ["held", 2, 4000]], str(o["accBuckets"]))
+    check("js v5: overdue list oldest first, held excluded",
+          o["accOverdue"] == [["2026-09", 500, 3, "overdue2plus"],
+                              ["2026-11", 1000, 1, "overdue1"]],
+          str(o["accOverdue"]))
+    check("js v5: 6-period forecast, overdue carried once, held separate",
+          o["accForecast"] == [["2026-12", 600, 1500, 3000, 2100, 1],
+                               ["2027-01", 0, 0, 1000, 0, 0],
+                               ["2027-02", 1000, 0, 0, 1000, 1],
+                               ["2027-03", 4000, 0, 0, 4000, 1],
+                               ["2027-04", 0, 0, 0, 0, 0],
+                               ["2027-05", 0, 0, 0, 0, 0]],
+          str(o["accForecast"]))
+    check("js v5: per-employee balance vs salary + next due + alerts",
+          o["accBalances"] == [["C2", 7000, 140, "2027-03", 4000, 0, 3000,
+                                ["overThreshold", "held"]],
+                               ["C1", 6100, 61, "2026-09", 500, 1500, 1000,
+                                ["overdue", "held"]]],
+          str(o["accBalances"]))
+    check("js v5: portfolio totals + zero checks + beyond horizon",
+          approx(o["accTotals"]["scheduleRemaining"], 13100)
+          and approx(o["accTotals"]["balances"], 13100)
+          and approx(o["accTotals"]["checkDiff"], 0)
+          and approx(o["accTotals"]["forecastTotal"], 7100)
+          and approx(o["accTotals"]["beyondHorizon"], 2000)
+          and approx(o["accTotals"]["forecastCheckDiff"], 0)
+          and o["accTotals"]["alertEmployees"] == 2, str(o["accTotals"]))
+    check("js v5: editable threshold changes alert + period diffs",
+          o["accThreshold50"][1] == ["C1", ["overThreshold", "overdue", "held"]]
+          and o["periodDiffs"] == [1, 0, -2, None], str(o["accThreshold50"]))
+    check("js v5: seed control center clean, forecast Jan-Mar",
+          o["seedAcc"][:5] == [6000, 6000, 0, 6000, 0]
+          and o["seedAcc"][5] == [["E01", 6000, 42.86, "2027-01", []]]
+          and o["seedAcc"][6] == [0, 2000, 2000, 2000, 0, 0], str(o["seedAcc"]))
+    check("js v5: invalid balance-alert setting rejected",
+          o["badBalanceAlertErrs"] >= 1)
     check("js v4: import bank headers Arabic + English/IBAN",
           o["impBankAr"] == ["بنك تجريبي", "EG999"]
           and o["impBankEn"] == ["Test Bank", "EG888"])
@@ -400,8 +492,8 @@ check("csv v2: status+period columns",
 try:
     from openpyxl import load_workbook
     wb = load_workbook(os.path.join(ROOT, "payroll-advances-control.xlsx"))
-    expected = ["شرح", "إعدادات", "موظفون", "سلف وخصومات", "كشف مرتبات", "ملخص فروع", "طلبات سلف واسترداد", "مقارنة الفترات", "تحويل بنكي", "فحوصات"]
-    check("xlsx: 10 Arabic sheets", wb.sheetnames == expected, str(wb.sheetnames))
+    expected = ["شرح", "إعدادات", "موظفون", "سلف وخصومات", "كشف مرتبات", "ملخص فروع", "طلبات سلف واسترداد", "مقارنة الفترات", "تحويل بنكي", "مركز متابعة السلف", "فحوصات"]
+    check("xlsx: 11 Arabic sheets", wb.sheetnames == expected, str(wb.sheetnames))
     check("xlsx: all sheets RTL",
           all(wb[s].sheet_view.rightToLeft for s in expected))
     pay = wb["كشف مرتبات"]
@@ -458,6 +550,19 @@ try:
     check("xlsx v4: bank sheet exceptions + employee bank columns",
           emp_ws["J2"].value.startswith("اسم البنك") and emp_ws["K3"].value == "EG00SAMPLE0001"
           and "بيانات بنكية ناقصة" in bank_formulas and "SUMPRODUCT" in bank_formulas)
+    ctrl_ws = wb["مركز متابعة السلف"]
+    ctrl_formulas = " ".join(str(c.value) for row in ctrl_ws.iter_rows() for c in row
+                             if isinstance(c.value, str) and c.value.startswith("="))
+    check("xlsx v5: control sheet aging/forecast/balance live formulas",
+          wb["إعدادات"]["B14"].value == 100
+          and "إعدادات!$B$14" in ctrl_formulas
+          and ctrl_formulas.count("SUMIFS") >= 20
+          and ctrl_formulas.count("COUNTIFS") >= 10
+          and "مفتاح المستحق التالي" in str(ctrl_ws["N47"].value) and "SUMPRODUCT" in ctrl_formulas
+          and ctrl_ws["A4"].value == "غير مستحق بعد"
+          and ctrl_ws["A8"].value == "موقوف"
+          and ctrl_ws["D48"].value == "2027-01"
+          and ctrl_ws["H48"].value == "لا", ctrl_formulas[:300])
     check("xlsx v2: payroll SUMIFS approved+period only",
           formulas.count('"معتمدة"') >= 36 and "إعدادات!$B$5" in formulas)
 except Exception as exc:  # noqa: BLE001
@@ -479,10 +584,10 @@ if soffice:
             from openpyxl import load_workbook
             wb2 = load_workbook(converted, data_only=True)
             chk = wb2["فحوصات"]
-            diffs = [chk.cell(row=r, column=2).value for r in range(3, 14)]
+            diffs = [chk.cell(row=r, column=2).value for r in range(3, 16)]
             check("libreoffice: all check diffs recalc to 0",
                   all(approx(d, 0) for d in diffs), str(diffs))
-            statuses = [chk.cell(row=r, column=3).value for r in range(3, 14)]
+            statuses = [chk.cell(row=r, column=3).value for r in range(3, 16)]
             check("libreoffice: all check statuses ✓ صفر",
                   all(s == "✓ صفر" for s in statuses), str(statuses))
             pay2 = wb2["كشف مرتبات"]
@@ -499,6 +604,21 @@ if soffice:
                   and bank2["F23"].value is not None
                   and bank2["F23"].value < 90870,
                   f"varNet={var2['G23'].value} bankCheck={bank2['E25'].value} transfer={bank2['F23'].value}")
+            ctrl2 = wb2["مركز متابعة السلف"]
+            check("libreoffice v5: aging + forecast + balance recalc",
+                  approx(ctrl2["C4"].value, 6000) and approx(ctrl2["C9"].value, 6000)
+                  and ctrl2["B9"].value == 3
+                  and str(ctrl2["A13"].value)[:7] == "2026-12"
+                  and approx(ctrl2["B14"].value, 2000)
+                  and approx(ctrl2["E19"].value, 6000)
+                  and approx(ctrl2["E24"].value, 6000)
+                  and approx(ctrl2["F24"].value, 6000 / 14000)
+                  and str(ctrl2["I24"].value)[:7] == "2027-01"
+                  and approx(ctrl2["J24"].value, 2000)
+                  and approx(ctrl2["I78"].value, 6000)
+                  and ctrl2["J48"].value == "غير مستحق بعد",
+                  f"aging={ctrl2['C4'].value}/{ctrl2['C9'].value} fc={ctrl2['A13'].value}/{ctrl2['E19'].value} "
+                  f"bal={ctrl2['E24'].value}/{ctrl2['F24'].value} next={ctrl2['I24'].value}/{ctrl2['J24'].value}")
             check("libreoffice: payroll totals gross/ded/net",
                   approx(pay2["J23"].value, 132670)
                   and approx(pay2["N23"].value, 41800)

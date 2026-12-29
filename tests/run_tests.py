@@ -71,7 +71,7 @@ check("readme v3: version note 2026-12-27",
       "الإصدار v3 طلبات سلف واسترداد — 2026-12-27" in readme
       and "الإصدار v2 للاستخدام الفعلي — 2026-12-27" in readme)
 check("readme v4: version note 2026-12-28 + lock/variance/bank",
-      "الاصدار v4 اعتماد فترة ومقارنة وتحويل بنكي — 2026-12-28" in readme
+      "الإصدار v4 اعتماد فترة ومقارنة وتحويل بنكي — 2026-12-28" in readme
       and "سجل تدقيق" in readme and "الاستثناءات" in readme)
 check("html v4: period lock + variance + bank hooks",
       all(k in html for k in ["panel-period", "data-period-action", "transitionPeriod",
@@ -80,7 +80,7 @@ check("html v4: period lock + variance + bank hooks",
                               "audit-log", "variance-threshold", "مقارنة الفترات",
                               "تحويل بنكي", "migrateLegacyState"]))
 check("readme v5: version note 2026-12-29 + control center",
-      "الاصدار v5 مركز متابعة السلف — 2026-12-29" in readme
+      "الإصدار v5 مركز متابعة السلف — 2026-12-29" in readme
       and "توقع استرداد لست فترات" in readme and "version 5" in readme)
 check("html v5: advance control center hooks + backup v5",
       all(k in html for k in ["panel-advance-control", "tab-advance-control",
@@ -492,7 +492,7 @@ check("csv v2: status+period columns",
 try:
     from openpyxl import load_workbook
     wb = load_workbook(os.path.join(ROOT, "payroll-advances-control.xlsx"))
-    expected = ["شرح", "إعدادات", "موظفون", "سلف وخصومات", "كشف مرتبات", "ملخص فروع", "طلبات سلف واسترداد", "مقارنة الفترات", "تحويل بنكي", "مركز متابعة السلف", "فحوصات"]
+    expected = ["شرح", "إعدادات", "موظفون", "سلف وخصومات", "كشف مرتبات", "ملخص فروع", "طلبات سلف واسترداد", "مقارنة الفترات", "تحويل بنكي", "مركز متابعة السلف", "فحص الفروق"]
     check("xlsx: 11 Arabic sheets", wb.sheetnames == expected, str(wb.sheetnames))
     check("xlsx: all sheets RTL",
           all(wb[s].sheet_view.rightToLeft for s in expected))
@@ -530,7 +530,7 @@ try:
     check("xlsx v2: period setting + status/subtype/period ledger columns",
           wb["إعدادات"]["B5"].value == "2026-12"
           and led["F2"].value == "حالة الاعتماد" and led["E2"].value == "النوع الفرعي"
-          and led["K2"].value == "الفترة" and "LEFT" in led_formulas)
+          and led["K2"].value == "الفترة" and "TEXT" in led_formulas and "yyyy-mm" in led_formulas)
     adv_ws = wb["طلبات سلف واسترداد"]
     adv_formulas = " ".join(str(c.value) for row in adv_ws.iter_rows() for c in row
                             if isinstance(c.value, str) and c.value.startswith("="))
@@ -583,7 +583,7 @@ if soffice:
         if os.path.isfile(converted):
             from openpyxl import load_workbook
             wb2 = load_workbook(converted, data_only=True)
-            chk = wb2["فحوصات"]
+            chk = wb2["فحص الفروق"]
             diffs = [chk.cell(row=r, column=2).value for r in range(3, 16)]
             check("libreoffice: all check diffs recalc to 0",
                   all(approx(d, 0) for d in diffs), str(diffs))
@@ -634,6 +634,101 @@ if soffice:
                   "; ".join(errors[:5]))
 else:
     print("SKIP  libreoffice not available — recalc checks skipped")
+
+
+# ---------- dates + Excel/CSV round-trip (export -> re-import, totals) ----------
+check("no Arabic diacritics (shadda/tanween) in app text",
+      not re.search(r"[\u064b-\u0652\u0670]", html))
+check("plain labels (no حارس/متناسب jargon)",
+      "حماية الحد الأدنى للصافي" in html and "حارس صافي" not in html
+      and "المرتب عن أيام العمل" in html)
+_pure = re.search(r"/\*PURE-BEGIN\*/(.*)/\*PURE-END\*/", html, re.S)
+if _pure:
+    rt_js = _pure.group(1) + """
+const out={};
+out.fmt=fmtDMY("2026-12-05"); out.fmtMonth=fmtMonth("2026-12");
+out.parseDMY=parseAnyDate("05/12/2026"); out.parseISO=parseAnyDate("2026-12-05");
+out.parseSerial=parseAnyDate(46361); out.parseDateTime=parseAnyDate("2026-12-05T00:00:00.000");
+out.parseBad=parseAnyDate("31/02/2026");
+let n=0; const uid=p=>p+(++n);
+// Arabic headers + DMY dates, unified employees + entries
+const arRows=[["نوع السجل","الكود","الاسم","الفرع","القسم","الوظيفة","المرتب الأساسي","أيام العمل","المكافأة","الإضافي","كود الموظف","نوع القيد","الحالة","القيمة","فرع الصرف","التاريخ","الفترة","ملاحظة"],
+ ["موظف","E01","موظف SAMPLE","الفرع الرئيسي","التشغيل","مشرف",10000,30,500,0,"","","","","","","12/2026",""],
+ ["موظف","E02","موظفة SAMPLE","الفرع الرئيسي","المبيعات","مسؤول",8000,28,0,200,"","","","","","","12/2026",""],
+ ["قيد","","","","","","","","","","E01","سلفة","معتمدة",1500,"الفرع الرئيسي","05/12/2026","12/2026","سلفة SAMPLE"],
+ ["قيد","","","","","","","","","","E02","خصم","معتمدة",300,"الفرع الرئيسي","46361","12/2026","خصم SAMPLE"],
+ ["قيد","","","","","","","","","","E01","سلفة مرحلة","معتمدة",700,"الفرع الرئيسي","2026-12-07T00:00:00.000","12/2026","مرحلة SAMPLE"]];
+const ar=mapImportRows(arRows,uid);
+out.arabic={employees:ar.employees.length,entries:ar.entries.length,errors:ar.errors,
+  dates:ar.entries.map(e=>e.date),periods:ar.entries.map(e=>e.period),
+  total:ar.entries.reduce((a,e)=>a+e.amount,0),
+  base:ar.employees.reduce((a,e)=>a+e.baseSalary,0)};
+// English headers + ISO
+const en=mapImportRows([["record_type","code","name","branch","department","job","base_salary","work_days","bonus","overtime","employee_code","entry_type","status","amount","branch_taken","date","period","note"],
+ ["employee","E01","Emp SAMPLE","Main","Ops","Sup",10000,30,0,0,"","","","","","","2026-12",""],
+ ["entry","","","","","","","","","","E01","advance","approved",900,"Main","2026-12-05","2026-12","SAMPLE"]],uid);
+out.english={employees:en.employees.length,entries:en.entries.length,errors:en.errors,
+  date:en.entries[0]&&en.entries[0].date,total:en.entries.reduce((a,e)=>a+e.amount,0)};
+// Excel export (entries sheet, real date cells) -> re-import entries-only
+const sheet={name:"سجل السلف والخصومات",
+  headers:["التاريخ","الفترة","الكود","الاسم","النوع","النوع الفرعي","الحالة","القيمة","فرع الصرف","من فرع تاني","ملاحظة"],
+  rows:ar.entries.map(e=>{const emp=ar.employees.filter(x=>x.id===e.employeeId)[0];
+    return [e.date,fmtMonth(e.period),emp.code,emp.name,
+      e.type==="advance"?"سلفة":e.type==="deduction"?"خصم":"سلفة مرحلة","",
+      "معتمدة",e.amount,e.branchTaken,"",e.note];})};
+const xml=buildSpreadsheetML([sheet],"PayrollDesk — مرتبات وسلف","فترة 12/2026 | SAMPLE");
+out.xmlDateTime=(xml.match(/ss:Type="DateTime"/g)||[]).length;
+out.xmlDateFmt=xml.includes('ss:Format="dd/mm/yyyy"');
+out.xmlNumbers=(xml.match(/ss:Type="Number"/g)||[]).length;
+const sheets=spreadsheetMLToSheets(xml);
+const back=mapImportRows(sheets[0].rows.slice(2),uid);
+out.excelAfter={entries:back.entries.length,errors:back.errors,
+  total:back.entries.reduce((a,e)=>a+e.amount,0),
+  dates:back.entries.map(e=>e.date)};
+console.log(JSON.stringify(out));
+"""
+    with tempfile.TemporaryDirectory() as td:
+        f = os.path.join(td, "rt.js")
+        with open(f, "w", encoding="utf-8") as fh:
+            fh.write(rt_js)
+        r = subprocess.run(["node", f], capture_output=True, text=True)
+    check("round-trip script runs", r.returncode == 0, r.stderr[:300])
+    if r.returncode == 0:
+        o = json.loads(r.stdout.strip().splitlines()[-1])
+        print("ROUND-TRIP payroll:", json.dumps(o, ensure_ascii=False))
+        check("date display DD/MM/YYYY + month MM/YYYY",
+              o["fmt"] == "05/12/2026" and o["fmtMonth"] == "12/2026")
+        check("import accepts DMY + ISO + Excel serial + DateTime, rejects 31/02",
+              o["parseDMY"] == o["parseISO"] == o["parseSerial"] == o["parseDateTime"] == "2026-12-05"
+              and o["parseBad"] == "", str(o))
+        check("Arabic headers + DMY/serial/DateTime import totals",
+              o["arabic"]["employees"] == 2 and o["arabic"]["entries"] == 3
+              and not o["arabic"]["errors"]
+              and o["arabic"]["dates"] == ["2026-12-05", "2026-12-05", "2026-12-07"]
+              and o["arabic"]["periods"] == ["2026-12"] * 3
+              and approx(o["arabic"]["total"], 2500) and approx(o["arabic"]["base"], 18000),
+              str(o["arabic"]))
+        check("English headers + ISO import",
+              o["english"]["employees"] == 1 and o["english"]["entries"] == 1
+              and o["english"]["date"] == "2026-12-05" and approx(o["english"]["total"], 900),
+              str(o["english"]))
+        check("Excel export real date cells dd/mm/yyyy + number cells",
+              o["xmlDateTime"] == 3 and o["xmlDateFmt"] and o["xmlNumbers"] == 3, str(o))
+        check("Excel export -> re-import entries totals match",
+              o["excelAfter"]["entries"] == 3 and not o["excelAfter"]["errors"]
+              and approx(o["excelAfter"]["total"], o["arabic"]["total"])
+              and o["excelAfter"]["dates"] == o["arabic"]["dates"], str(o["excelAfter"]))
+# workbook date cells are real dates formatted dd/mm/yyyy, no text dates
+_wb = load_workbook(os.path.join(ROOT, "payroll-advances-control.xlsx"))
+_date_cells = [c for s in _wb.sheetnames for row in _wb[s].iter_rows() for c in row
+               if c.data_type == "d"]
+_text_dates = [c for s in _wb.sheetnames for row in _wb[s].iter_rows() for c in row
+               if isinstance(c.value, str)
+               and re.fullmatch(r"\d{4}-\d{2}-\d{2}", c.value.strip())]
+check("workbook real date cells dd/mm/yyyy, no ISO text dates",
+      len(_date_cells) >= 14 and not _text_dates
+      and all(c.number_format == "dd/mm/yyyy" for c in _date_cells),
+      f"dates={len(_date_cells)} text={len(_text_dates)}")
 
 print(f"\n{PASS} passed, {FAIL} failed")
 if FAILURES:

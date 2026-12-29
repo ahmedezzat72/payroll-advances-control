@@ -225,6 +225,37 @@ th,td{overflow-wrap:break-word}
 @media (orientation:landscape) and (max-height:500px){nav.tabs,.tabs{position:static}header.hero{padding-block:18px}}
 @media print{@page{size:A4 landscape;margin:10mm}html,body{overflow:visible!important}.wrap,.hero-in{max-width:none!important;padding-inline:0!important}.table-wrap{overflow:visible!important}table{min-width:0!important;width:100%!important;font-size:9.5pt}th,td{padding:4px!important}nav.tabs,.tabs,.toolbar,.filters,.actions,.form-actions,.no-print{display:none!important}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}.card,.panel,.kpi,.box{break-inside:avoid;box-shadow:none!important}}
 
+
+/* wording/visual polish 29/12/2026: readable sizes, 44px touch, no page overflow */
+body{font-size:16px;line-height:1.7}
+button,input,select,textarea{min-height:44px}
+input[type="checkbox"],input[type="radio"]{min-height:auto;width:20px;height:20px}
+.btn.small,button.small{min-height:44px;padding-block:8px}
+.badge,.pill{font-size:13px;padding-block:3px;line-height:1.5}
+.field label,label{font-size:14px}
+.kpi .label,.kpi .hint,.kpi .sub,.hint,.sub,small{font-size:13.5px}
+table{font-size:14.5px}
+td{white-space:normal;overflow-wrap:anywhere}
+th{white-space:nowrap}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.table-wrap,.table-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.bar-row>*{min-width:0;overflow-wrap:anywhere}
+h1,h2,h3{overflow-wrap:break-word}
+img,svg{max-width:100%}
+@media (max-width:640px){
+ .wrap{padding-inline:12px}
+ header.hero,.hero{padding-inline:16px}
+ h1{font-size:clamp(24px,7.5vw,32px);line-height:1.35}
+ .kpi{padding:14px}
+ .panel,.card,form.crud{padding:16px}
+}
+@media (max-width:390px){
+ .wrap{padding-inline:10px}
+ button,input,select,textarea{font-size:16px}
+}
+:root{--warn:#96600f;--ok:#256b4d;--muted:#6b5560}
+nav.tabs button{min-height:44px}
+.eyebrow,.chip{font-size:13.5px}
 </style>
 </head>
 <body>
@@ -232,11 +263,11 @@ th,td{overflow-wrap:break-word}
   <div class="hero-in">
     <span class="eyebrow" id="mode-eyebrow">v5 للاستخدام الفعلي — ابدأ فارغا أو حمل SAMPLE</span>
     <h1>PayrollDesk <span class="gold">— التحكم في المرتبات والسلف والخصومات</span></h1>
-    <p class="lede">كشف مرتبات شهري واضح من أول يوم عمل لحد الصافي: مرتب أساسي متناسب مع أيام العمل،
-      مكافآت وإضافي، وسجل سلف وخصومات وسلف مرحلة — بما فيها السلفة اللي الموظف خدها من فرع تاني غير فرعه —
-      مع فحوصات صفرية وتنبيهات قبل ما الصرف يطلع غلط.
-      <strong>الإصدار v5 (2026-12-29):</strong> مركز متابعة السلف بأعمار الأقساط حسب فترة الاستحقاق، قائمة متأخرات، توقع استرداد لست فترات، وفحص متبقي كل موظف مقابل أساسيه مع تنبيهات للتجاوز والتأخر والإيقاف. <strong>الإصدار v4 (2026-12-28):</strong> اعتماد وقفل فترة بسجل تدقيق، مقارنة بالفترة السابقة مع تعليم التغيرات فوق حد قابل للتعديل وسبب لكل تغير، وملف تحويل بنكي CSV للفترة المعتمدة أو المقفلة مع استثناءات البيانات البنكية الناقصة. <strong>الإصدار v3 (2026-12-27):</strong> طلب سلفة باعتماد مرحلتين وصرف منفصل وجدول استرداد وحماية الحد الأدنى للصافي بسياسة داخلية قابلة للتعديل، مع بداية فارغة أو SAMPLE
-      التجريبية المعلمة بوضوح لاستكشاف النظام — كل شيء يحفظ محليا في متصفحك فقط.</p>
+    <p class="lede">كشف مرتبات شهري واضح من أول يوم عمل لحد الصافي: مرتب أساسي محسوب حسب أيام العمل،
+      مكافآت وإضافي، وسجل سلف وخصومات وسلف مرحلة — بما فيها السلفة التي أخذها الموظف من فرع آخر غير فرعه —
+      مع فحوصات توازن وتنبيهات قبل ما الصرف يطلع غلط.
+      <strong>الإصدار v5 (29/12/2026):</strong> مركز متابعة السلف بأعمار الأقساط حسب فترة الاستحقاق، قائمة متأخرات، توقع الاسترداد لست فترات، وفحص متبقي كل موظف مقابل أساسيه مع تنبيهات للتجاوز والتأخر والإيقاف. <strong>الإصدار v4 (28/12/2026):</strong> اعتماد وقفل فترة بسجل تدقيق، مقارنة بالفترة السابقة مع تمييز التغيرات الكبيرة فوق حد قابل للتعديل وسبب لكل تغير، وملف تحويل بنكي CSV للفترة المعتمدة أو المقفلة مع استثناءات البيانات البنكية الناقصة. <strong>الإصدار v3 (27/12/2026):</strong> طلب سلفة باعتماد مرحلتين وصرف منفصل وجدول استرداد وحماية الحد الأدنى للصافي بسياسة داخلية قابلة للتعديل، مع بداية فارغة أو SAMPLE
+      التجريبية المميزة بوضوح بوضوح لاستكشاف النظام — كل شيء يحفظ محليا في متصفحك فقط.</p>
     <div class="hero-meta">
       <span class="chip">تصميم: <b>أحمد عزت أحمد</b> — محاسب</span>
       <span class="chip">Cairo &amp; Remote</span>
@@ -245,7 +276,7 @@ th,td{overflow-wrap:break-word}
     </div>
   </div>
 </header>
-<div class="sample-banner" id="mode-banner">ابدأ فارغا ببياناتك، أو حمل بيانات SAMPLE التجريبية المعلمة لاستكشاف النظام.</div>
+<div class="sample-banner" id="mode-banner">ابدأ فارغا ببياناتك، أو حمل بيانات SAMPLE التجريبية المميزة بوضوح لاستكشاف النظام.</div>
 
 <div class="toolbar no-print" role="region" aria-label="عوامل التصفية">
   <div class="toolbar-in">
@@ -280,7 +311,7 @@ th,td{overflow-wrap:break-word}
   <div id="empty-start"></div>
   <div id="import-preview"></div>
   <nav class="tabs no-print" role="tablist" aria-label="أقسام النظام">
-    <button role="tab" aria-selected="true" data-tab="dashboard" id="tab-dashboard">لوحة القيادة</button>
+    <button role="tab" aria-selected="true" data-tab="dashboard" id="tab-dashboard">لوحة المتابعة</button>
     <button role="tab" aria-selected="false" data-tab="employees" id="tab-employees">الموظفون والفروع</button>
     <button role="tab" aria-selected="false" data-tab="attendance" id="tab-attendance">الحضور وأيام العمل</button>
     <button role="tab" aria-selected="false" data-tab="salary" id="tab-salary">المرتب والمكافآت</button>
@@ -298,8 +329,8 @@ th,td{overflow-wrap:break-word}
 
   <!-- ===== Dashboard ===== -->
   <section class="panel active" id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard">
-    <h2>لوحة القيادة</h2>
-    <p class="sub">أرقام الشهر الحالي حسب عوامل التصفية المختارة فوق — الفلاتر بتحدث البطاقات والرسوم والجداول مع بعض.</p>
+    <h2>لوحة المتابعة</h2>
+    <p class="sub">أرقام الشهر الحالي حسب عوامل التصفية المختارة فوق — عوامل التصفية تحدث البطاقات والرسوم والجداول مع بعض.</p>
     <div class="kpis" id="kpis"></div>
     <div class="grid2">
       <div class="card"><h3>صافي المرتبات حسب الفرع</h3><div id="chart-branch" role="img" aria-label="رسم أعمدة لصافي المرتبات حسب الفرع"></div></div>
@@ -348,7 +379,7 @@ th,td{overflow-wrap:break-word}
   <!-- ===== Attendance ===== -->
   <section class="panel" id="panel-attendance" role="tabpanel" aria-labelledby="tab-attendance">
     <h2>الحضور وأيام العمل</h2>
-    <p class="sub">أيام العمل الفعلية لكل موظف مقابل الأيام القياسية في الإعدادات — الأساسي بيتناسب تلقائيا.
+    <p class="sub">أيام العمل الفعلية لكل موظف مقابل الأيام القياسية في الإعدادات — الأساسي يتناسب تلقائيا.
       عدل الرقم في الخانة وسيتحدث الكشف كله.</p>
     <div class="table-wrap"><table id="att-table">
       <caption>أيام العمل والمرتب عن أيام العمل</caption>
@@ -364,7 +395,7 @@ th,td{overflow-wrap:break-word}
     <div class="table-wrap"><table id="sal-table">
       <caption>مكونات الإجمالي قبل الاستقطاعات</caption>
       <thead><tr><th>الكود</th><th>الاسم</th><th>المرتب عن أيام العمل</th><th>مكافأة</th>
-      <th>إضافي</th><th>الإجمالي (Gross)</th></tr></thead>
+      <th>إضافي</th><th>الإجمالي قبل الاستقطاعات</th></tr></thead>
       <tbody></tbody><tfoot></tfoot></table></div>
   </section>
 
@@ -372,7 +403,7 @@ th,td{overflow-wrap:break-word}
   <section class="panel" id="panel-ledger" role="tabpanel" aria-labelledby="tab-ledger">
     <h2>سجل السلف والخصومات</h2>
     <p class="sub">كل سلفة وخصم وسلفة مرحلة بسطر مستقل قابل للمراجعة. لو السلفة اتاخدت من فرع غير فرع الموظف
-      بتتعلم <span class="badge cross">من فرع تاني</span> عشان التسوية بين الفروع ما تضيعش،
+      يظهر عليها تنبيه <span class="badge cross">من فرع آخر</span> حتى لا تضيع التسوية بين الفروع،
       والسلفة المرحلة من شهر سابق نوعها <span class="badge carried">سلفة مرحلة</span>.</p>
     <form class="crud" id="entry-form">
       <h3 id="entry-form-title">إضافة سلفة / خصم / سلفة مرحلة</h3>
@@ -386,7 +417,7 @@ th,td{overflow-wrap:break-word}
             <option value="carried">سلفة مرحلة (من شهر سابق)</option>
           </select></div>
         <div class="field"><label for="entry-amount">القيمة (جنيه)</label><input id="entry-amount" type="number" min="0" step="any" required></div>
-        <div class="field"><label for="entry-branch">الفرع اللي اتاخدت منه</label><input id="entry-branch" required list="branch-list"></div>
+        <div class="field"><label for="entry-branch">الفرع الذي تم الصرف منه</label><input id="entry-branch" required list="branch-list"></div>
         <div class="field"><label for="entry-subtype">النوع الفرعي</label>
           <select id="entry-subtype">
             <option value="">— بدون تحديد —</option>
@@ -418,7 +449,7 @@ th,td{overflow-wrap:break-word}
   <!-- ===== Advance requests v3 ===== -->
   <section class="panel" id="panel-advances" role="tabpanel" aria-labelledby="tab-advances">
     <h2>طلبات السلف وجدول الاسترداد وحماية الحد الأدنى للصافي</h2>
-    <p class="sub">طلب ثم اعتماد مدير ثم اعتماد مالية باسمين مختلفين، والصرف خطوة منفصلة. بعد الصرف يتولد جدول اقساط، وحماية الحد الأدنى للصافي يعرض المسموح والمرحل حسب سياسة داخلية قابلة للتعديل من الإعدادات. النسب ليست حكما قانونيا.</p>
+    <p class="sub">طلب ثم اعتماد مدير ثم اعتماد مالية باسمين مختلفين، والصرف خطوة منفصلة. بعد الصرف يتولد جدول أقساط، وحماية الحد الأدنى للصافي تعرض المسموح والمرحل حسب سياسة داخلية قابلة للتعديل من الإعدادات. النسب ليست حكما قانونيا.</p>
     <form class="crud" id="advance-form"><h3>طلب سلفة جديد</h3><div class="form-grid">
       <div class="field"><label for="adv-emp">الموظف</label><select id="adv-emp" required></select></div>
       <div class="field"><label for="adv-amount">المبلغ</label><input id="adv-amount" type="number" min="0" step="any" required></div>
@@ -430,14 +461,14 @@ th,td{overflow-wrap:break-word}
     </div><div class="form-actions"><button class="btn" type="submit">حفظ الطلب</button></div></form>
     <div id="advance-guard" class="note"></div>
     <div class="table-wrap"><table id="advance-table"><caption>طلبات السلف وحالة الاعتماد والصرف والمتبقي</caption>
-    <thead><tr><th>الموظف</th><th>المبلغ</th><th>الحالة</th><th>الاعتماد</th><th>بداية الاسترداد</th><th>المتبقي</th><th>مستحق الفترة وحماية الحد الأدنى للصافي</th><th class="no-print">اجراءات</th></tr></thead><tbody></tbody></table></div>
+    <thead><tr><th>الموظف</th><th>المبلغ</th><th>الحالة</th><th>الاعتماد</th><th>بداية الاسترداد</th><th>المتبقي</th><th>مستحق الفترة وحماية الحد الأدنى للصافي</th><th class="no-print">إجراءات</th></tr></thead><tbody></tbody></table></div>
     <div class="card"><h3>جدول الاسترداد</h3><div id="advance-schedule"></div></div>
   </section>
 
   <!-- ===== Advance control center v5 ===== -->
   <section class="panel" id="panel-advance-control" role="tabpanel" aria-labelledby="tab-advance-control">
     <h2>مركز متابعة السلف</h2>
-    <p class="sub">متابعة كل الأقساط المتبقية من السلف المصروفة على كل الموظفين بدون تصفية، مقارنة بفترة المرتبات المختارة فوق. الموقوف منفصل دائما عن المستحق والمتاخر، وتوقع الاسترداد ست فترات تبدأ بالفترة الحالية والمتاخر يرحل في أول فترة. حد تنبيه المتبقي من الأساسي سياسة داخلية قابلة للتعديل من الإعدادات، وليس حسابا قانونيا.</p>
+    <p class="sub">متابعة كل الأقساط المتبقية من السلف المصروفة على كل الموظفين بدون تصفية، مقارنة بفترة المرتبات المختارة فوق. الموقوف منفصل دائما عن المستحق والمتأخر، وتوقع الاسترداد ست فترات تبدأ بالفترة الحالية والمتأخر يرحل في أول فترة. حد تنبيه المتبقي من الأساسي سياسة داخلية قابلة للتعديل من الإعدادات، وليس حسابا قانونيا.</p>
     <div class="kpis" id="advance-control-kpis"></div>
     <div id="advance-control-check" class="note"></div>
     <div class="grid2">
@@ -449,14 +480,14 @@ th,td{overflow-wrap:break-word}
       </div>
       <div class="card"><h3>تنبيهات المتأخرات</h3><ul class="alert-list" id="advance-overdue-alerts"></ul></div>
     </div>
-    <div class="card"><h3>الأقساط المتاخرة — الأقدم أولا</h3>
+    <div class="card"><h3>الأقساط المتأخرة — الأقدم أولا</h3>
       <div class="table-wrap"><table id="advance-overdue-table">
         <caption>كل قسط متأخر غير موقوف ومتبقيه أكبر من صفر</caption>
         <thead><tr><th>الكود</th><th>الموظف</th><th>الفرع</th><th>فترة الاستحقاق</th><th>شهور التأخر</th><th>القسط</th><th>المتبقي</th><th>الفئة</th></tr></thead>
         <tbody></tbody><tfoot></tfoot></table></div>
     </div>
     <div class="card"><h3>توقع الاسترداد — ست فترات</h3>
-      <p class="sub">المجدول هو متبقي أقساط الفترة غير الموقوفة. المتاخر المرحل يظهر في أول فترة فقط حتى لا يتكرر، والموقوف معروض منفصلا ولا يدخل الإجمالي المتوقع.</p>
+      <p class="sub">المجدول هو متبقي أقساط الفترة غير الموقوفة. المتأخر المرحل يظهر في أول فترة فقط حتى لا يتكرر، والموقوف معروض منفصلا ولا يدخل الإجمالي المتوقع.</p>
       <div class="table-wrap"><table id="advance-forecast-table">
         <caption>توقع الاسترداد من الفترة الحالية لخمس فترات بعدها</caption>
         <thead><tr><th>الفترة</th><th>مجدول</th><th>متأخر مرحل</th><th>موقوف</th><th>الإجمالي المتوقع</th><th>عدد الأقساط المجدولة</th></tr></thead>
@@ -464,7 +495,7 @@ th,td{overflow-wrap:break-word}
     </div>
     <div class="card"><h3>متبقي كل موظف وتنبيهاته</h3>
       <div class="table-wrap"><table id="advance-employee-table">
-        <caption>الموظفون اصحاب متبقي مفتوح فقط، والتنبيهات أولا</caption>
+        <caption>الموظفون أصحاب متبقي مفتوح فقط، والتنبيهات أولا</caption>
         <thead><tr><th>الكود</th><th>الموظف</th><th>الفرع</th><th>الأساسي</th><th>إجمالي المتبقي</th><th>نسبته من الأساسي</th><th>المستحق التالي</th><th>متأخر</th><th>موقوف</th><th>تنبيهات</th></tr></thead>
         <tbody></tbody><tfoot></tfoot></table></div>
     </div>
@@ -474,7 +505,7 @@ th,td{overflow-wrap:break-word}
   <section class="panel" id="panel-netpay" role="tabpanel" aria-labelledby="tab-netpay">
     <h2>صافي المرتبات</h2>
     <p class="sub">كشف المرتبات الكامل: من المرتب عن أيام العمل لحد الصافي المستحق، مع تنبيه فوري لو الصافي سالب
-      أو السلف عدت نسبة التحذير من المرتب.</p>
+      أو السلف تجاوزت نسبة التحذير من المرتب.</p>
     <div class="table-wrap"><table id="net-table">
       <caption>كشف مرتبات الشهر — SAMPLE (كل القيم بالجنيه)</caption>
       <thead><tr><th>الكود</th><th>الاسم</th><th>الفرع / القسم</th><th>المرتب عن أيام العمل</th><th>مكافأة</th>
@@ -503,8 +534,8 @@ th,td{overflow-wrap:break-word}
     </form>
     <div class="card"><h3>سجل التدقيق</h3><div id="audit-log"></div></div>
     <div class="card"><h3>مقارنة الفترة الحالية بالسابقة</h3>
-      <p class="sub">الخصومات في المقارنة تشمل الخصومات والسلف المرحلة. التغير محسوب على الصافي، واي تغير أعلى من الحد يتعلم ويحتاج سببا مكتوبا. الفترة السابقة تستخدم مدخلاتها المحفوظة وقيودها المعتمدة.</p>
-      <div class="field" style="max-width:320px"><label for="variance-threshold">حد تعليم التغير في الصافي (%)</label>
+      <p class="sub">الخصومات في المقارنة تشمل الخصومات والسلف المرحلة. التغير محسوب على الصافي، واي تغير أعلى من الحد يظهر عليه تنبيه ويحتاج إلى سبب مكتوبا. الفترة السابقة تستخدم مدخلاتها المحفوظة وقيودها المعتمدة.</p>
+      <div class="field" style="max-width:320px"><label for="variance-threshold">حد تمييز التغير في الصافي (%)</label>
         <input id="variance-threshold" type="number" min="0" step="any"></div>
       <div id="variance-summary" class="note"></div>
       <div class="table-wrap"><table id="variance-table">
@@ -526,7 +557,7 @@ th,td{overflow-wrap:break-word}
   <!-- ===== Payslip ===== -->
   <section class="panel" id="panel-payslip" role="tabpanel" aria-labelledby="tab-payslip">
     <h2>قسيمة المرتب</h2>
-    <p class="sub no-print">اختر موظفا لعرض قسيمته جاهزة للطباعة — القسيمة بتوضح كل بند اتخصم وليه.</p>
+    <p class="sub no-print">اختر موظفا لعرض قسيمته جاهزة للطباعة — القسيمة توضح كل بند تم خصمه ولماذا.</p>
     <div class="field no-print" style="max-width:380px">
       <label for="payslip-emp">الموظف</label><select id="payslip-emp"></select></div>
     <div id="payslip-box"></div>
@@ -542,7 +573,7 @@ th,td{overflow-wrap:break-word}
   <!-- ===== Summary ===== -->
   <section class="panel" id="panel-summary" role="tabpanel" aria-labelledby="tab-summary">
     <h2>ملخص الفروع والأقسام</h2>
-    <p class="sub">تكلفة كل فرع وقسم لوحده، والإجمالي العام — مجموع الفروع لازم يساوي إجمالي الكشف بالظبط (فحص صفري).</p>
+    <p class="sub">تكلفة كل فرع وقسم لوحده، والإجمالي العام — مجموع الفروع لازم يساوي إجمالي الكشف بالظبط (فحص توازن).</p>
     <div class="table-wrap"><table id="branch-table">
       <caption>الملخص حسب الفرع</caption>
       <thead><tr><th>الفرع</th><th>عدد الموظفين</th><th>الإجمالي</th><th>سلف</th><th>خصومات</th>
@@ -557,7 +588,7 @@ th,td{overflow-wrap:break-word}
   <!-- ===== Checks ===== -->
   <section class="panel" id="panel-checks" role="tabpanel" aria-labelledby="tab-checks">
     <h2>الفحوصات والتنبيهات</h2>
-    <p class="sub">فحوصات صفرية لازم تطلع صفر قبل اعتماد الكشف، وتنبيهات على الصافي السالب والسلف الكبيرة والسلف المن فرع تاني.</p>
+    <p class="sub">فحوصات توازن لازم تكون صفرا قبل اعتماد الكشف، وتنبيهات على الصافي السالب والسلف الكبيرة والسلف من فرع آخر.</p>
     <div class="table-wrap"><table id="checks-table">
       <caption>فحوصات التوازن (الفرق لازم = صفر)</caption>
       <thead><tr><th>الفحص</th><th>الفرق</th><th>الحالة</th></tr></thead>
@@ -568,7 +599,7 @@ th,td{overflow-wrap:break-word}
   <!-- ===== Settings ===== -->
   <section class="panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings">
     <h2>الإعدادات والافتراضات القابلة للتعديل</h2>
-    <p class="sub">دي افتراضات تشغيلية بتاعتك إنت — غيرها وهتتحفظ في متصفحك وتتطبق على كل الحسابات فورا.</p>
+    <p class="sub">هذه افتراضات تشغيلية خاصة بك — غيرها وسيتم حفظها في متصفحك وتتطبق على كل الحسابات فورا.</p>
     <form class="crud" id="settings-form">
       <h3>افتراضات الحساب</h3>
       <div class="form-grid">
@@ -582,7 +613,7 @@ th,td{overflow-wrap:break-word}
           <input id="set-min-net" type="number" min="0" max="100" step="any" required></div>
         <div class="field"><label for="set-advance-limit">حد طلب السلفة من الأساسي (%) سياسة داخلية</label>
           <input id="set-advance-limit" type="number" min="0" max="1000" step="any" required></div>
-        <div class="field"><label for="set-variance-threshold">حد تعليم تغير الصافي عن الفترة السابقة (%)</label>
+        <div class="field"><label for="set-variance-threshold">حد تمييز تغير الصافي عن الفترة السابقة (%)</label>
           <input id="set-variance-threshold" type="number" min="0" step="any" required></div>
         <div class="field"><label for="set-balance-alert">حد تنبيه متبقي السلف من الأساسي (%) سياسة داخلية</label>
           <input id="set-balance-alert" type="number" min="0" max="1000" step="any" required></div>
@@ -591,7 +622,7 @@ th,td{overflow-wrap:break-word}
     </form>
     <div class="card">
       <h3>البيانات</h3>
-      <p class="sub">البيانات بتتحفظ محليا في متصفحك (localStorage) ومش بتتبعت لأي مكان. الحفظ المحلي مش مضمون — نزل نسخة احتياطية JSON بانتظام من شريط الأدوات.</p>
+      <p class="sub">البيانات تحفظ محليا في متصفحك (localStorage) ولا ترسل لأي مكان. الحفظ المحلي غير مضمون — نزل نسخة احتياطية JSON بانتظام من شريط الأدوات.</p>
       <div class="form-actions">
         <button class="btn ghost" id="btn-reset" type="button">تحميل بيانات SAMPLE التجريبية</button>
         <button class="btn danger" id="btn-clear" type="button">إعادة تهيئة / مسح كل البيانات</button>
@@ -608,19 +639,19 @@ th,td{overflow-wrap:break-word}
     <p class="sub">PayrollDesk v5 أداة تشغيلية للمرتبات والسلف بافتراضاتك القابلة للتعديل.
     هي <strong>لا تحسب</strong> ضرائب كسب العمل ولا التأمينات الاجتماعية ولا أي استقطاعات قانونية.</p>
     <ol>
-      <li><strong>ابدأ:</strong> المستخدم الجديد يبدأ فارغا. لو عايز تستكشف، حمل SAMPLE المعلمة، وبعدين «إعادة تهيئة / مسح كل البيانات» وابدأ ببياناتك. بياناتك الحالية من الإصدار السابق محفوظة كما هي.</li>
+      <li><strong>ابدأ:</strong> المستخدم الجديد يبدأ فارغا. إذا أردت الاستكشاف، حمل SAMPLE المميزة بوضوح، وبعدين «إعادة تهيئة / مسح كل البيانات» وابدأ ببياناتك. بياناتك الحالية من الإصدار السابق محفوظة كما هي.</li>
       <li><strong>الفترة:</strong> اختر شهر المرتبات من شريط الأدوات. أيام العمل والمكافأة والإضافي تحفظ لكل فترة لوحدها، والقيود تحسب في فترة تاريخها فقط.</li>
-      <li><strong>التواريخ والاستيراد:</strong> <strong>التواريخ:</strong> بتظهر في كل الشاشات والطباعة وملفات Excel وCSV بصيغة يوم/شهر/سنة، مثال 05/12/2026. الاستيراد يقبل نفس الصيغة، ويقبل كمان 2026-12-05 وخلية تاريخ جاهزة من Excel. العناوين في ملف الاستيراد ممكن تكون عربي أو إنجليزي.</li>
+      <li><strong>التواريخ والاستيراد:</strong> <strong>التواريخ:</strong> بتظهر في كل الشاشات والطباعة وملفات Excel وCSV بصيغة يوم/شهر/سنة، مثال 05/12/2026. الاستيراد يقبل نفس الصيغة، ويقبل أيضا صيغة سنة-شهر-يوم وخلية تاريخ جاهزة من Excel. العناوين في ملف الاستيراد ممكن تكون عربي أو إنجليزي.</li>
       <li><strong>الموظفون:</strong> أضف كل موظف بكود فريد لا يتكرر، فرعه وقسمه وأساسيه. أو استورد Excel/CSV بعناوين عربية أو إنجليزية — هتظهر معاينة بالأخطاء المرقمة قبل أي تطبيق.</li>
       <li><strong>السلف والخصومات:</strong> كل قيد بسطر مستقل: نوع (سلفة/خصم/سلفة مرحلة)، نوع فرعي (غياب/تأخير/جزاء/طارئة…)، فرع الصرف، وحالة اعتماد. المعتمدة فقط تخصم؛ المعلقة تنتظر الاعتماد ولا تؤثر على الصافي.</li>
-      <li><strong>السلفة المن فرع تاني:</strong> لو فرع الصرف غير فرع الموظف بتتعلم تلقائيا للتسوية بين الفروع، وتظهر في التنبيهات وكشف حساب الموظف.</li>
-      <li><strong>طلبات السلف:</strong> أنشئ طلبا بسبب ومقدم طلب وعدد أقساط أو مبلغ شهري، اعتمد باسم مدير ثم اسم مالية مختلف، سجل الصرف منفصلا، راجع جدول الاسترداد وحماية الحد الأدنى للصافي، ثم طبق المسموح فقط في فترة الشهر. ايقاف قسط أو سداد نقدي جزئي أو تسوية مبكرة من جدول الاسترداد. النسب سياسة داخلية قابلة للتعديل وليست حكما قانونيا.</li>
+      <li><strong>السلفة من فرع آخر:</strong> لو فرع الصرف غير فرع الموظف يظهر عليها تنبيه تلقائيا للتسوية بين الفروع، وتظهر في التنبيهات وكشف حساب الموظف.</li>
+      <li><strong>طلبات السلف:</strong> أنشئ طلبا بسبب ومقدم طلب وعدد أقساط أو مبلغ شهري، اعتمد باسم مدير ثم اسم مالية مختلف، سجل الصرف منفصلا، راجع جدول الاسترداد وحماية الحد الأدنى للصافي، ثم طبق المسموح فقط في فترة الشهر. إيقاف قسط أو سداد نقدي جزئي أو تسوية مبكرة من جدول الاسترداد. النسب سياسة داخلية قابلة للتعديل وليست حكما قانونيا.</li>
       <li><strong>السلفة المرحلة:</strong> سلفة شهر سابق لم تخصم: سجلها بنوع «سلفة مرحلة» في فترة الشهر الحالي فتخصم من صافيه.</li>
       <li><strong>اعتماد الفترة وقفلها:</strong> من تبويب اعتماد الفترة والتقارير اكتب اسم المسؤول ثم تجهيز ومراجعة واعتماد باسم مختلف عن المعد ثم قفل. الفترة المقفلة تمنع تعديل أيام العمل والمكافأة والإضافي وقيودها، وبيانات البنك للموظف تفضل قابلة للتعديل لاستكمال التحويل. فتح القفل بسبب مكتوب يرجع الفترة لمسودة، وكل خطوة في سجل التدقيق.</li>
-      <li><strong>مقارنة الفترة السابقة:</strong> راجع تغير الإجمالي والسلف والخصومات والصافي لكل موظف وفرع، عدل حد التعليم بالنسبة، واكتب سبب كل تغير معلم قبل الاعتماد. المقارنة تدخل أيضا في تصدير Excel كشيت مستقل.</li>
+      <li><strong>مقارنة الفترة السابقة:</strong> راجع تغير الإجمالي والسلف والخصومات والصافي لكل موظف وفرع، عدل حد التعليم بالنسبة، واكتب سبب كل تغير عليه تنبيه قبل الاعتماد. المقارنة تدخل أيضا في تصدير Excel كشيت مستقل.</li>
       <li><strong>التحويل البنكي:</strong> سجل اسم البنك ورقم الحساب البنكي اختياريا في بيانات الموظف أو بالاستيراد. بعد اعتماد الفترة أو قفلها صدر ملف التحويل CSV، وراجع الاستثناءات وصف الفحص. الصيغة عامة فراجع متطلبات بنكك قبل الرفع.</li>
-      <li><strong>مركز متابعة السلف:</strong> من تبويبه راجع أعمار الأقساط المتبقية مقارنة بفترة المرتبات المختارة: غير مستحق بعد، مستحق هذه الفترة، متأخر فترة واحدة، متأخر فترتين أو اكثر، والموقوف منفصل دائما. قائمة المتأخرات مرتبة بالأقدم، وتوقع الاسترداد يعرض ست فترات تبدأ بالفترة الحالية مع المتاخر مرحلا في أول فترة والموقوف منفصلا عن المتوقع. جدول الموظفين يقارن إجمالي المتبقي المفتوح بالأساسي وينبه عند تجاوز حد التنبيه القابل للتعديل من الإعدادات أو وجود متأخر أو قسط موقوف، وفحص فرق مركز متابعة السلف يطابق مجموع متبقي الجدول بمجموع أرصدة الموظفين. الحد سياسة داخلية للتنبيه فقط وليس حسابا قانونيا.</li>
-      <li><strong>قبل الصرف:</strong> راجع «الفحوصات والتنبيهات» — الفروق لازم صفر، وعالج الصافي السالب والسلف فوق حد التحذير والقيود المعلقة.</li>
+      <li><strong>مركز متابعة السلف:</strong> من تبويبه راجع أعمار الأقساط المتبقية مقارنة بفترة المرتبات المختارة: غير مستحق بعد، مستحق هذه الفترة، متأخر فترة واحدة، متأخر فترتين أو أكثر، والموقوف منفصل دائما. قائمة المتأخرات مرتبة بالأقدم، وتوقع الاسترداد يعرض ست فترات تبدأ بالفترة الحالية مع المتأخر مرحلا في أول فترة والموقوف منفصلا عن المتوقع. جدول الموظفين يقارن إجمالي المتبقي المفتوح بالأساسي وينبه عند تجاوز حد التنبيه القابل للتعديل من الإعدادات أو وجود متأخر أو قسط موقوف، وفحص فرق مركز متابعة السلف يطابق مجموع متبقي الجدول بمجموع أرصدة الموظفين. الحد سياسة داخلية للتنبيه فقط وليس حسابا قانونيا.</li>
+      <li><strong>قبل الصرف:</strong> راجع «الفحوصات والتنبيهات» — الفروق لازم صفر، وعالج الصافي السالب والسلف فوق حد التحذير والقيود بانتظار الاعتماد.</li>
       <li><strong>القسائم والكشوف:</strong> اطبع قسيمة موظف أو كل القسائم حسب التصفية، وراجع كشف حساب الموظف عبر كل الفترات وملخص الفروع والأقسام.</li>
       <li><strong>التصدير والنسخ الاحتياطي:</strong> صدر Excel منسقا أو CSV، ونزل نسخة JSON احتياطية بانتظام — البيانات محلية في متصفحك فقط وغير مضمونة الحفظ.</li>
       <li><strong>شهر جديد:</strong> غير الفترة لشهر جديد، عدل أيام العمل والمكافآت، وسجل قيود الشهر — بيانات الشهور السابقة محفوظة ولا تمسح.</li>
@@ -632,7 +663,7 @@ th,td{overflow-wrap:break-word}
   <footer>
     <p><strong>PayrollDesk v5 — Payroll, Advances &amp; Deductions Control</strong> ·
       تصميم محاسبي: أحمد عزت أحمد، محاسب (تقارير مالية وتسوية إيرادات وأنظمة Excel) — Cairo &amp; Remote ·
-      الواجهة مبنية بمساعدة الذكاء الاصطناعي؛ بيانات SAMPLE الاختيارية خيالية ومعلمة، وبياناتك الفعلية محلية في متصفحك فقط.</p>
+      الواجهة مبنية بمساعدة الذكاء الاصطناعي؛ بيانات SAMPLE الاختيارية خيالية ومميزة بوضوح، وبياناتك الفعلية محلية في متصفحك فقط.</p>
     <p class="no-print">© Ahmed Ezzat Ahmed — لا تستخدم أرقام SAMPLE التجريبية في أي صرف حقيقي، وراجع الالتزامات القانونية مع مختص.</p>
   </footer>
 </div>
@@ -783,11 +814,11 @@ function buildAlerts(summary, settings){
            " عدت حد التحذير "+r.advanceLimit+" ("+(settings?settings.advanceWarnPct:50)+
            "% من الأساسي)."});
     if(r.crossBranchCount>0) alerts.push({level:"warn", code:e.code,
-      text:"سلف من فرع تاني: "+e.name+" ("+e.code+") عنده "+r.crossBranchCount+
-           " قيد من فرع غير فرعه بقيمة "+r.crossBranchAmount+" — محتاج تسوية بين الفروع."});
+      text:"سلف من فرع آخر: "+e.name+" ("+e.code+") عنده "+r.crossBranchCount+
+           " قيد من فرع غير فرعه بقيمة "+r.crossBranchAmount+" — يحتاج إلى تسوية بين الفروع."});
     if(r.pendingCount>0) alerts.push({level:"warn", code:e.code,
       text:"قيود بانتظار الاعتماد: "+e.name+" ("+e.code+") عنده "+r.pendingCount+
-           " قيد معلق بقيمة "+r.pendingAmount+" — لا يخصم من الصافي حتى يعتمد."});
+           " قيد بانتظار الاعتماد بقيمة "+r.pendingAmount+" — لا يخصم من الصافي حتى يعتمد."});
     if(r.carried>0) alerts.push({level:"warn", code:e.code,
       text:"سلفة مرحلة: "+e.name+" ("+e.code+") عليه سلفة مرحلة من شهر سابق بقيمة "+r.carried+"."});
   });
@@ -914,7 +945,7 @@ function validateEntryData(d, employees){
     errs.push("حالة اعتماد القيد غير صالحة.");
   if(!isFinite(Number(d.amount)) || Number(d.amount)<=0)
     errs.push("قيمة القيد لازم تكون رقما أكبر من صفر.");
-  if(!d.branchTaken) errs.push("فرع الصرف مطلوب (لرصد السلف المن فرع تاني).");
+  if(!d.branchTaken) errs.push("فرع الصرف مطلوب (لرصد السلف من فرع آخر).");
   if(d.date && !isValidISODate(d.date)) errs.push("تاريخ القيد غير مفهوم: "+d.date+" — اكتبه يوم/شهر/سنة مثل 05/12/2026");
   return errs;
 }
@@ -952,7 +983,7 @@ function validateStateData(s){
     errs.push("الأيام القياسية في الإعدادات غير صالحة.");
   if(s.settings && s.settings.varianceThresholdPct!=null &&
      !(Number(s.settings.varianceThresholdPct)>=0))
-    errs.push("حد تعليم تغير الصافي غير صالح.");
+    errs.push("حد تمييز تغير الصافي غير صالح.");
   if(s.settings && s.settings.balanceAlertPct!=null &&
      !(Number(s.settings.balanceAlertPct)>=0))
     errs.push("حد تنبيه متبقي السلف غير صالح.");
@@ -965,7 +996,7 @@ function validateStateData(s){
   });
   if(s.auditLog!=null && !Array.isArray(s.auditLog)) errs.push("سجل التدقيق غير صالح.");
   if(s.varianceReasons!=null && (typeof s.varianceReasons!=="object" || Array.isArray(s.varianceReasons)))
-    errs.push("اسباب تغير الفترات غير صالحة.");
+    errs.push("أسباب تغير الفترات غير صالحة.");
   if(s.period && !/^\d{4}-\d{2}$/.test(s.period)) errs.push("الفترة غير مفهومة — اكتبها شهر/سنة مثل 12/2026.");
   return errs;
 }
@@ -986,7 +1017,7 @@ var HEADER_ALIASES = {
   subtype:["subtype","sub_type","النوع الفرعي"],
   status:["status","approval","الحالة","حالة الاعتماد","الاعتماد"],
   amount:["amount","value","القيمة","المبلغ"],
-  branch_taken:["branch_taken","paid_branch","فرع الصرف","الفرع اللي اتاخدت منه"],
+  branch_taken:["branch_taken","paid_branch","فرع الصرف","الفرع الذي تم الصرف منه"],
   date:["date","التاريخ"],
   period:["period","month","الفترة","الشهر"],
   note:["note","notes","ملاحظة","الملاحظة","السبب"],
@@ -1757,7 +1788,7 @@ function periodInputFor(empId){
   return state.periodInputs[state.period][empId];
 }
 function modeLabel(){
-  return state.mode==="sample" ? "SAMPLE تجريبية معلمة"
+  return state.mode==="sample" ? "SAMPLE تجريبية مميزة بوضوح"
     : state.mode==="real" ? "بياناتك الفعلية — محلية فقط" : "فارغ — ابدأ ببياناتك";
 }
 
@@ -1823,7 +1854,7 @@ function bars(el, items, cls){
   }).join("") : '<p class="empty">لا توجد بيانات مطابقة للتصفية.</p>';
 }
 function alertItems(alerts){
-  if(!alerts.length) return '<li class="ok">لا توجد تنبيهات — الكشف نظيف حسب الافتراضات الحالية. ✓</li>';
+  if(!alerts.length) return '<li class="ok">لا توجد تنبيهات — لا توجد مشاكل في الكشف حسب الافتراضات الحالية. ✓</li>';
   return alerts.map(function(a){
     return '<li class="'+a.level+'">'+(a.level==="bad"?"⛔ ":"⚠ ")+esc(a.text)+'</li>';
   }).join("");
@@ -1835,18 +1866,18 @@ function render(){
   document.body.classList.toggle("mode-empty", state.mode==="empty");
   $("mode-chip").textContent = modeLabel();
   $("mode-eyebrow").textContent = state.mode==="sample"
-    ? "بيانات SAMPLE تجريبية معلمة — ليست بيانات شركة حقيقية"
+    ? "بيانات SAMPLE تجريبية مميزة بوضوح — ليست بيانات شركة حقيقية"
     : "v5 للاستخدام الفعلي — ابدأ فارغا أو حمل SAMPLE";
   $("mode-banner").textContent = state.mode==="sample"
     ? "⚠ SAMPLE — كل الأسماء والمرتبات والسلف بيانات خيالية للعرض والتعلم فقط. امسحها من «إعادة تهيئة» وابدأ ببياناتك."
     : state.mode==="real"
     ? "بياناتك الفعلية محفوظة محليا في متصفحك فقط وغير مضمونة الحفظ — نزل نسخة احتياطية JSON بانتظام."
-    : "ابدأ فارغا ببياناتك: أضف موظفا أو استورد Excel/CSV، أو حمل بيانات SAMPLE التجريبية المعلمة لاستكشاف النظام.";
+    : "ابدأ فارغا ببياناتك: أضف موظفا أو استورد Excel/CSV، أو حمل بيانات SAMPLE التجريبية المميزة بوضوح لاستكشاف النظام.";
   if($("f-period").value!==state.period) $("f-period").value=state.period;
   $("empty-start").innerHTML = state.employees.length ? "" :
     '<div class="empty-start"><h3>لا توجد بيانات بعد — بداية فارغة</h3>'+
     '<p>أضف أول موظف من تبويب «الموظفون والفروع»، أو استورد ملف Excel/CSV بمعاينة وأخطاء مرقمة، '+
-    'أو حمل بيانات SAMPLE التجريبية المعلمة لاستكشاف النظام ثم امسحها وابدأ ببياناتك. راجع «دليل الاستخدام».</p>'+
+    'أو حمل بيانات SAMPLE التجريبية المميزة بوضوح لاستكشاف النظام ثم امسحها وابدأ ببياناتك. راجع «دليل الاستخدام».</p>'+
     '<div class="form-actions"><button class="btn" type="button" id="empty-load-sample">تحميل SAMPLE تجريبي</button>'+
     '<button class="btn ghost" type="button" id="empty-guide">فتح دليل الاستخدام</button></div></div>';
   var els=$("empty-load-sample"), elg=$("empty-guide");
@@ -1859,8 +1890,8 @@ function render(){
   /* KPIs */
   $("kpis").innerHTML = [
     {label:"عدد الموظفين (حسب التصفية)", value:String(t.count), hint:"من إجمالي "+state.employees.length+" موظف · فترة "+state.period},
-    {label:"إجمالي المرتبات قبل الاستقطاعات", value:fmt(t.gross), hint:"متناسب + مكافآت + إضافي"},
-    {label:"إجمالي السلف", value:fmt(t.advances), hint:"منها من فرع تاني: "+fmt(s.ledger.crossAmount)+" ("+s.ledger.crossCount+" قيد)"},
+    {label:"إجمالي المرتبات قبل الاستقطاعات", value:fmt(t.gross), hint:"مرتب أيام العمل + مكافآت + إضافي"},
+    {label:"إجمالي السلف", value:fmt(t.advances), hint:"منها من فرع آخر: "+fmt(s.ledger.crossAmount)+" ("+s.ledger.crossCount+" قيد)"},
     {label:"خصومات + سلف مرحلة", value:fmt(t.deductions+t.carried), hint:"خصومات "+fmt(t.deductions)+" · مرحلة "+fmt(t.carried)},
     {label:"إجمالي الاستقطاعات", value:fmt(t.totalDeductions), hint:"سلف + خصومات + مرحلة"},
     {label:"صافي المستحق للصرف", value:fmt(t.net), hint:negCount?("فيه "+negCount+" صافي سالب — راجع التنبيهات"):"لا يوجد صافي سالب",
@@ -1926,7 +1957,7 @@ function render(){
       (en.subtype?'<br><small>'+esc(en.subtype)+"</small>":"")+
       '<br><span class="badge '+esc(st)+'">'+esc(STATUS_LABEL[st]||st)+"</span></td>"+
       numCell(en.amount)+"<td>"+esc(en.branchTaken)+"</td><td>"+
-      (cross?'<span class="badge cross">من فرع تاني</span>':"—")+"</td><td>"+esc(en.note)+"</td>"+
+      (cross?'<span class="badge cross">من فرع آخر</span>':"—")+"</td><td>"+esc(en.note)+"</td>"+
       '<td class="actions-cell no-print">'+
       (st==="pending"
         ? '<button class="btn small" data-approve-entry="'+esc(en.id)+'">اعتماد</button> '+
@@ -1936,14 +1967,14 @@ function render(){
   }).join("") : '<tr><td colspan="9" class="empty">لا توجد قيود مطابقة للتصفية.</td></tr>';
   $("ledger-table").querySelector("tfoot").innerHTML =
     "<tr><td colspan='4'>إجمالي المعتمد في فترة "+esc(fmtMonth(state.period))+"</td>"+numCell(s.ledger.total)+
-    "<td colspan='4'>من فرع تاني: "+s.ledger.crossCount+" قيد بقيمة "+fmt(s.ledger.crossAmount)+
-    " · المعلقة لا تخصم حتى تعتمد</td></tr>";
+    "<td colspan='4'>من فرع آخر: "+s.ledger.crossCount+" قيد بقيمة "+fmt(s.ledger.crossAmount)+
+    " · القيود بانتظار الاعتماد لا تخصم حتى تعتمد</td></tr>";
   /* Net pay */
   $("net-table").querySelector("tbody").innerHTML = s.rows.length ? s.rows.map(function(r){
     var e=r.employee, flags=[];
     if(r.negativeNet) flags.push('<span class="badge alert">صافي سالب</span>');
     if(r.advanceWarning) flags.push('<span class="badge warnb">سلف أعلى من الحد</span>');
-    if(r.crossBranchCount) flags.push('<span class="badge cross">من فرع تاني</span>');
+    if(r.crossBranchCount) flags.push('<span class="badge cross">من فرع آخر</span>');
     if(!flags.length) flags.push('<span class="badge ok">سليم</span>');
     return "<tr><td>"+esc(e.code)+"</td><td>"+esc(e.name)+"</td><td>"+esc(e.branch)+" / "+esc(e.department)+"</td>"+
       numCell(r.prorated)+numCell(r.bonus)+numCell(r.overtime)+numCell(r.gross)+
@@ -1983,7 +2014,7 @@ function render(){
   if(state.employees.some(function(e){return e.id===advCur;})) advSel.value=advCur;
   if(!$("adv-start").value) $("adv-start").value=addPeriod(state.period,1);
   var rowByEmp={}; s.rows.forEach(function(r){rowByEmp[r.employee.id]=r;});
-  var ADV_LABEL={requested:"بانتظار المدير",manager_approved:"بانتظار المالية",approved:"معتمدة بانتظار الصرف",rejected:"مرفوضة",disbursed:"مصروفة وجاري الاسترداد",closed:"مسواة"};
+  var ADV_LABEL={requested:"بانتظار المدير",manager_approved:"بانتظار المالية",approved:"معتمدة بانتظار الصرف",rejected:"مرفوضة",disbursed:"مصروفة وجاري الاسترداد",closed:"تمت تسويتها"};
   var totalDue=0,totalAllowed=0,totalDeferred=0,totalBalance=0;
   $("advance-table").querySelector("tbody").innerHTML=(state.advanceRequests||[]).length?
     state.advanceRequests.map(function(req){
@@ -2018,12 +2049,12 @@ function render(){
       schedRows.push("<tr><td>"+esc(e.name)+" ("+esc(e.code)+")</td><td class='num'>"+esc(fmtMonth(x.period))+"</td>"+
         numCell(x.amount)+numCell(x.cashPaid||0)+numCell(x.applied||0)+numCell(rem)+"<td>"+st+(x.note?"<br><small>"+esc(x.note)+"</small>":"")+"</td>"+
         '<td class="actions-cell no-print">'+(req.status==="disbursed"&&rem>0?
-          '<button class="btn small ghost" data-adv-hold="'+esc(req.id)+":"+i+'">'+(x.held?"استئناف":"ايقاف")+'</button> '+
+          '<button class="btn small ghost" data-adv-hold="'+esc(req.id)+":"+i+'">'+(x.held?"استئناف":"إيقاف")+'</button> '+
           '<button class="btn small ghost" data-adv-cash="'+esc(req.id)+":"+i+'">سداد نقدي</button>':"")+"</td></tr>");
     });
   });
   $("advance-schedule").innerHTML=schedRows.length?
-    '<div class="table-wrap"><table><thead><tr><th>الموظف</th><th>الشهر</th><th>القسط</th><th>نقدي</th><th>مخصوم</th><th>المتبقي</th><th>الحالة</th><th class="no-print">اجراءات</th></tr></thead><tbody>'+
+    '<div class="table-wrap"><table><thead><tr><th>الموظف</th><th>الشهر</th><th>القسط</th><th>نقدي</th><th>مخصوم</th><th>المتبقي</th><th>الحالة</th><th class="no-print">إجراءات</th></tr></thead><tbody>'+
     schedRows.join("")+"</tbody></table></div>":'<p class="sub">لا يوجد جدول بعد. الجدول يتولد عند تسجيل صرف طلب معتمد.</p>';
 
   /* Advance control center v5 (all employees, no filter) */
@@ -2079,7 +2110,7 @@ function render(){
     }).join("")
     :'<tr><td colspan="8" class="empty">لا توجد متأخرات. الأقساط الموقوفة تظهر منفصلة في الأعمار وجدول الموظفين.</td></tr>';
   $("advance-overdue-table").querySelector("tfoot").innerHTML=
-    "<tr><td colspan='6'>إجمالي المتاخر</td>"+numCell(acc.totals.overdue)+"<td></td></tr>";
+    "<tr><td colspan='6'>إجمالي المتأخر</td>"+numCell(acc.totals.overdue)+"<td></td></tr>";
   $("advance-forecast-table").querySelector("tbody").innerHTML=acc.forecast.map(function(r){
     return "<tr><td class='num'>"+esc(fmtMonth(r.period))+"</td>"+numCell(r.scheduled)+
       numCell(r.overdueCarried)+numCell(r.held)+numCell(r.totalExpected)+
@@ -2146,11 +2177,11 @@ function render(){
   if(document.activeElement!==$("variance-threshold"))
     $("variance-threshold").value=vr.thresholdPct;
   $("variance-summary").innerHTML="المقارنة بين <b class='num'>"+esc(fmtMonth(vr.period))+"</b> و<b class='num'>"+
-    esc(vr.prevPeriod)+"</b> · حد التعليم <b class='num'>"+esc(vr.thresholdPct)+"%</b> · موظفون معلمون: <b>"+
-    vr.flaggedCount+"</b> · فروع معلمة: <b>"+vr.flaggedBranchCount+"</b> · تغير صافي الكل: <b class='num'>"+
+    esc(vr.prevPeriod)+"</b> · حد التعليم <b class='num'>"+esc(vr.thresholdPct)+"%</b> · موظفون عليهم تنبيه: <b>"+
+    vr.flaggedCount+"</b> · فروع مميزة بوضوح: <b>"+vr.flaggedBranchCount+"</b> · تغير صافي الكل: <b class='num'>"+
     fmt(vr.total.change.net)+"</b> ("+(vr.total.netChangePct==null?"لا نسبة":fmt(vr.total.netChangePct)+"%")+").";
   function pctCell(row){
-    return '<td class="num">'+(row.netChangePct==null?"جديد / لا أساس":fmt(row.netChangePct)+"%")+"</td>";
+    return '<td class="num">'+(row.netChangePct==null?"جديد / لا مقارنة سابقة":fmt(row.netChangePct)+"%")+"</td>";
   }
   function flagCell(row){
     return "<td>"+(row.flagged?'<span class="badge warnb">أعلى من الحد — اكتب السبب</span>'
@@ -2243,7 +2274,7 @@ function renderPayslip(){
   $("emp-statement").innerHTML = st.periods.length ?
     '<div class="table-wrap"><table><caption>ملخص قيود '+esc(emp.name)+
     ' حسب الفترة (المعتمد فقط في الإجمالي)</caption><thead><tr><th>الفترة</th><th>سلف</th>'+
-    '<th>خصومات</th><th>مرحلة</th><th>من فرع تاني</th><th>معلقة</th><th>إجمالي معتمد</th></tr></thead><tbody>'+
+    '<th>خصومات</th><th>مرحلة</th><th>من فرع آخر</th><th>معلقة</th><th>إجمالي معتمد</th></tr></thead><tbody>'+
     st.periods.map(function(p){
       return "<tr><td class='num'>"+esc(fmtMonth(p.period))+"</td>"+numCell(p.advance)+numCell(p.deduction)+
         numCell(p.carried)+numCell(p.cross)+numCell(p.pending)+numCell(p.total)+"</tr>";
@@ -2255,7 +2286,7 @@ function renderPayslip(){
         (en.subtype?" — "+esc(en.subtype):"")+'</td><td><span class="badge '+
         esc(en.status||"approved")+'">'+esc(STATUS_LABEL[en.status||"approved"])+"</span></td>"+
         numCell(en.amount)+"<td>"+esc(en.branchTaken)+
-        (isCrossBranch(en,emp)?' <span class="badge cross">من فرع تاني</span>':"")+
+        (isCrossBranch(en,emp)?' <span class="badge cross">من فرع آخر</span>':"")+
         "</td><td>"+esc(en.note)+"</td></tr>";
     }).join("")+'</tbody></table></div>'
     : '<p class="empty">لا توجد قيود لهذا الموظف بعد.</p>';
@@ -2402,11 +2433,11 @@ document.addEventListener("click", function(ev){
   var periodAction=attr("data-period-action");
   if(periodAction){
     if(periodAction==="prepare" && !state.employees.length){
-      alert("لا يوجد موظفون في الفترة لتجهيزها. اضف موظفين أولا."); return; }
+      alert("لا يوجد موظفون في الفترة لتجهيزها. أضف موظفين أولا."); return; }
     var actor=$("period-actor").value.trim();
     var reason="";
     if(periodAction==="unlock"){
-      reason=prompt("سبب فتح قفل فترة "+state.period+" (الزامي ويتسجل في سجل التدقيق):");
+      reason=prompt("سبب فتح قفل فترة "+state.period+" (إلزامي ويتسجل في سجل التدقيق):");
       if(reason==null) return;
     }
     var result=transitionPeriod(state.periodMeta,state.period,periodAction,actor,reason,
@@ -2428,7 +2459,7 @@ document.addEventListener("click", function(ev){
     else{req.financeApprover=actor.trim();req.status="approved";}
     saveState();render();return;
   } else if((advId=attr("data-adv-reject"))){
-    var req2=findAdvance(advId), reason=prompt("سبب الرفض (الزامي):");
+    var req2=findAdvance(advId), reason=prompt("سبب الرفض (إلزامي):");
     if(reason==null) return; if(!reason.trim()){alert("سبب الرفض مطلوب.");return;}
     req2.status="rejected";req2.rejectReason=reason.trim();saveState();render();return;
   } else if((advId=attr("data-adv-disburse"))){
@@ -2441,11 +2472,11 @@ document.addEventListener("click", function(ev){
   } else if((advId=attr("data-adv-apply"))){
     if(lockedAlert(state.period)) return;
     var req4=findAdvance(advId);
-    if((req4.appliedPeriods||[]).indexOf(state.period)>=0){alert("اتطبق استرداد هذه السلفة في فترة "+state.period+" قبل كده.");return;}
+    if((req4.appliedPeriods||[]).indexOf(state.period)>=0){alert("تم تطبيق استرداد هذه السلفة في فترة "+state.period+" من قبل.");return;}
     var emp4=state.employees.filter(function(e){return e.id===req4.employeeId;})[0];
     var row4=calcEmployee(emp4,state.entries,state.settings,state.period,periodInputFor(emp4.id));
     var guard4=guardRecovery({due:dueRecovery(req4,state.period),baseSalary:emp4.baseSalary,gross:row4.gross,otherDeductions:row4.totalDeductions,settings:state.settings});
-    if(!(guard4.allowed>0)){alert("حماية الحد الأدنى للصافي لا يسمح بخصم في هذه الفترة، والمستحق مرحل.");return;}
+    if(!(guard4.allowed>0)){alert("حماية الحد الأدنى للصافي لا تسمح بخصم في هذه الفترة، والمستحق مرحل.");return;}
     if(!confirm("تطبيق "+fmt(guard4.allowed)+" كقيد سلفة معتمد في "+state.period+"؟ المرحل "+fmt(guard4.deferred)+".")) return;
     var left=guard4.allowed;
     req4.schedule.filter(function(x){return !x.held&&x.period<=state.period;}).forEach(function(x){
@@ -2496,7 +2527,7 @@ document.addEventListener("click", function(ev){
           isPeriodLocked(state.periodMeta,entryPeriod(en));}))){
       alert("لا يمكن حذف موظف له بيانات في فترة مقفلة. افتح قفل الفترة بسبب أولا."); return; }
     if(e2 && openAdvanceFor(id,state.advanceRequests,null).length){
-      alert("لا يمكن حذف موظف عنده طلب أو سلفة مفتوحة غير مسواة."); return; }
+      alert("لا يمكن حذف موظف عنده طلب أو سلفة مفتوحة غير مسددة."); return; }
     if(e2 && confirm("حذف الموظف "+e2.name+" وكل قيود سلفه وخصوماته؟")){
       state.employees = state.employees.filter(function(x){return x.id!==id;});
       state.entries = state.entries.filter(function(x){return x.employeeId!==id;});
@@ -2561,7 +2592,7 @@ $("settings-form").addEventListener("submit", function(ev){
       Math.min(100, Math.max(0, Number($("set-min-net").value)||0))!==Number(state.settings.minNetPct) ||
       Math.max(0, Number($("set-advance-limit").value)||0)!==Number(state.settings.advanceLimitPct))){
     alert(periodEditError(state.periodMeta,state.period)+
-      " تغيير افتراضات الحساب ممنوع اثناء القفل، وحدا مقارنة الفترة وتنبيه متبقي السلف وحدهما قابلان للتعديل."); return;
+      " تغيير افتراضات الحساب ممنوع أثناء القفل، وحدا مقارنة الفترة وتنبيه متبقي السلف وحدهما قابلان للتعديل."); return;
   }
   state.settings.standardDays = Math.max(1, Number($("set-standard-days").value)||30);
   state.settings.advanceWarnPct = Math.max(0, Number($("set-warn-pct").value)||0);
@@ -2570,11 +2601,11 @@ $("settings-form").addEventListener("submit", function(ev){
   state.settings.advanceLimitPct = Math.max(0, Number($("set-advance-limit").value)||0);
   state.settings.varianceThresholdPct = Math.max(0, Number($("set-variance-threshold").value)||0);
   state.settings.balanceAlertPct = Math.max(0, Number($("set-balance-alert").value)||0);
-  saveState(); render(); alert("اتحفظت الافتراضات واتطبقت على كل الحسابات.");
+  saveState(); render(); alert("اتحفظت الافتراضات وتم تطبيقت على كل الحسابات.");
 });
 function loadSample(){
   if(state.employees.length && !confirm(
-    "تحميل بيانات SAMPLE التجريبية المعلمة؟ البيانات الحالية هتتستبدل — نزل نسخة JSON أولا لو محتاجها."))
+    "تحميل بيانات SAMPLE التجريبية المميزة بوضوح؟ البيانات الحالية سيتم استبدالها — نزل نسخة JSON أولا إذا احتجتها."))
     return;
   state = normalizeState(clone(SEED), false); state.mode="sample";
   saveState(); resetEmpForm(); resetEntryForm(); render();
@@ -2584,9 +2615,9 @@ $("btn-load-sample").addEventListener("click", loadSample);
 $("btn-clear").addEventListener("click", function(){
   if(!state.employees.length && !state.entries.length && !(state.advanceRequests||[]).length){
     alert("لا توجد بيانات لمسحها — أنت تبدأ فارغا بالفعل."); return; }
-  if(!confirm("إعادة تهيئة / مسح كل البيانات؟ كل الموظفين والقيود وكل الفترات هتتمسح نهائيا من هذا المتصفح. نزل نسخة JSON أولا لو محتاجها.")) return;
+  if(!confirm("إعادة تهيئة / مسح كل البيانات؟ كل الموظفين والقيود وكل الفترات سيتم مسحها نهائيا من هذا المتصفح. نزل نسخة JSON أولا إذا احتجتها.")) return;
   var typed = prompt('تأكيد ثان: اكتب كلمة «مسح» بالضبط لتنفيذ المسح الكامل:');
-  if(typed!=="مسح"){ alert("اتلغى المسح — لم يحذف أي شيء."); return; }
+  if(typed!=="مسح"){ alert("تم إلغاء المسح — لم يحذف أي شيء."); return; }
   var keepSettings=state.settings;
   state=emptyState(); state.settings=keepSettings;
   saveState(); resetEmpForm(); resetEntryForm(); render();
@@ -2771,10 +2802,10 @@ function showImportPreview(result, fileName){
     '<p>موظفون صالحون: <b>'+result.employees.length+'</b> · قيود صالحة: <b>'+
     result.entries.length+'</b> · طلبات سلف: <b>'+(result.advanceRequests||[]).length+'</b> · أخطاء: <b>'+errs.length+'</b>'+
     (result.entriesOnly?' · (ملف قيود فقط — سيربط بالموظفين الحاليين بالكود)':'')+'</p>'+
-    (errs.length?'<div class="import-errors"><strong>الأخطاء المرقمة (الصفوف دي ستتخطى):</strong><ol>'+
+    (errs.length?'<div class="import-errors"><strong>الأخطاء المرقمة (هذه الصفوف سيتم تخطيها):</strong><ol>'+
       errs.map(function(e){return "<li>"+esc(e)+"</li>";}).join("")+"</ol></div>":"")+
-    '<p class="note">التطبيق هيستبدل '+(result.entriesOnly?"القيود الحالية":"الموظفين والقيود الحاليين")+
-    ' بالبيانات الصالحة دي. نزل نسخة JSON أولا لو محتاج ترجع.</p>'+
+    '<p class="note">سيستبدل التطبيق '+(result.entriesOnly?"القيود الحالية":"الموظفين والقيود الحاليين")+
+    ' بهذه البيانات الصالحة. نزل نسخة JSON أولا إذا احتجت الرجوع.</p>'+
     '<div class="form-actions"><button class="btn" type="button" id="import-apply"'+
     ((result.employees.length||result.entries.length||(result.advanceRequests||[]).length)?"":" disabled")+'>تطبيق الاستيراد</button>'+
     '<button class="btn ghost" type="button" id="import-cancel">إلغاء</button></div></div>';
@@ -2841,7 +2872,7 @@ $("btn-export-excel").addEventListener("click", function(){
   var sheets=[
     {name:"كشف مرتبات "+fmtMonth(state.period).replace("/","-"),
      headers:["الكود","الاسم","الفرع","القسم","الأساسي","أيام العمل","المرتب عن أيام العمل","مكافأة",
-       "إضافي","الإجمالي","سلف","خصومات","سلفة مرحلة من شهر فات","الاستقطاعات","الصافي"],
+       "إضافي","الإجمالي","سلف","خصومات","سلفة مرحلة من شهر سابق","الاستقطاعات","الصافي"],
      rows:s.rows.map(function(r){var e=r.employee;return [e.code,e.name,e.branch,e.department,
        e.baseSalary,r.workDays,r.prorated,r.bonus,r.overtime,r.gross,r.advances,
        r.deductions,r.carried,r.totalDeductions,r.net];})
@@ -2850,16 +2881,16 @@ $("btn-export-excel").addEventListener("click", function(){
      totalRow:s.rows.length},
     {name:"سجل السلف والخصومات",
      headers:["التاريخ","الفترة","الكود","الاسم","النوع","النوع الفرعي","الحالة","القيمة",
-       "فرع الصرف","من فرع تاني","ملاحظة"],
+       "فرع الصرف","من فرع آخر","ملاحظة"],
      rows:state.entries.filter(function(en){return empById[en.employeeId];})
        .slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date));})
        .map(function(en){var e=empById[en.employeeId];return [en.date,fmtMonth(entryPeriod(en)),e.code,
          e.name,TYPE_LABEL[en.type]||en.type,en.subtype||"",
          STATUS_LABEL[en.status||"approved"],en.amount,en.branchTaken,
-         isCrossBranch(en,e)?"من فرع تاني":"",en.note];}),
+         isCrossBranch(en,e)?"من فرع آخر":"",en.note];}),
      totalRow:-1},
     {name:"ملخص الفروع",
-     headers:["الفرع","عدد الموظفين","الإجمالي","سلف","خصومات","سلفة مرحلة من شهر فات","الاستقطاعات","الصافي"],
+     headers:["الفرع","عدد الموظفين","الإجمالي","سلف","خصومات","سلفة مرحلة من شهر سابق","الاستقطاعات","الصافي"],
      rows:s.byBranch.map(function(b){return [b.name,b.count,b.gross,b.advances,
        b.deductions,b.carried,b.totalDeductions,b.net];}),
      totalRow:-1},
@@ -2888,13 +2919,13 @@ $("btn-export-excel").addEventListener("click", function(){
           row.current.gross,row.current.advances,row.current.deductions,row.current.net,
           row.previous.gross,row.previous.advances,row.previous.deductions,row.previous.net,
           row.change.gross,row.change.advances,row.change.deductions,row.change.net,
-          row.netChangePct==null?"جديد / لا أساس":row.netChangePct,
+          row.netChangePct==null?"جديد / لا مقارنة سابقة":row.netChangePct,
           row.flagged?"أعلى من الحد":"في حدود المسموح",row.reason];})
           .concat(vr.branches.map(function(row){return ["فرع",row.name,row.name,
             row.current.gross,row.current.advances,row.current.deductions,row.current.net,
             row.previous.gross,row.previous.advances,row.previous.deductions,row.previous.net,
             row.change.gross,row.change.advances,row.change.deductions,row.change.net,
-            row.netChangePct==null?"جديد / لا أساس":row.netChangePct,
+            row.netChangePct==null?"جديد / لا مقارنة سابقة":row.netChangePct,
             row.flagged?"أعلى من الحد":"في حدود المسموح",row.reason];}))
           .concat([["الإجمالي","كل الفروع","",vr.total.current.gross,vr.total.current.advances,
             vr.total.current.deductions,vr.total.current.net,vr.total.previous.gross,
@@ -2932,7 +2963,7 @@ $("btn-export-excel").addEventListener("click", function(){
         "","","","","","","حد تنبيه المتبقي "+acc.thresholdPct+"% من الأساسي - سياسة داخلية"]);
       acc.buckets.forEach(function(b){
         rows.push(["أعمار الأقساط",fmtMonth(state.period),b.label,"",b.amount,b.count,
-          "","","","","",b.key==="held"?"موقوف منفصل عن المستحق والمتاخر":""]);
+          "","","","","",b.key==="held"?"موقوف منفصل عن المستحق والمتأخر":""]);
       });
       acc.overdue.forEach(function(r){
         rows.push(["متأخرات",fmtMonth(r.period),r.name+" ("+r.code+")",r.branch,r.remaining,1,
@@ -2942,10 +2973,10 @@ $("btn-export-excel").addEventListener("click", function(){
       acc.forecast.forEach(function(r){
         rows.push(["توقع الاسترداد",fmtMonth(r.period),"توقع فترة "+fmtMonth(r.period),"",r.scheduled,r.count,
           r.overdueCarried,r.held,r.totalExpected,"","",
-          r.overdueCarried?"المتاخر مرحل في أول فترة فقط":""]);
+          r.overdueCarried?"المتأخر مرحل في أول فترة فقط":""]);
       });
       rows.push(["توقع الاسترداد","","بعد ست فترات","",acc.totals.beyondHorizon,
-        "","",acc.totals.heldBeyondHorizon,"","","","مجدول وموقوف بعد افق التوقع"]);
+        "","",acc.totals.heldBeyondHorizon,"","","","مجدول وموقوف بعد أفق التوقع"]);
       acc.balances.forEach(function(r){
         rows.push(["متبقي موظف وتنبيهات",r.code,r.name,r.branch,r.balance,
           r.installmentCount,r.overdueAmount,r.heldAmount,"",
@@ -2993,10 +3024,10 @@ $("file-restore").addEventListener("change", function(ev){
       var data=JSON.parse(String(reader.result));
       var s=data && data.state ? data.state : data;
       if(data && data.app && data.app!=="payroll-advances-control")
-        throw new Error("الملف ده نسخة احتياطية لتطبيق آخر: "+data.app);
+        throw new Error("هذا الملف نسخة احتياطية لتطبيق آخر: "+data.app);
       var errs=validateStateData(s);
       if(errs.length) throw new Error("النسخة غير صالحة:\n• "+errs.slice(0,12).join("\n• "));
-      if(!confirm("استعادة النسخة الاحتياطية؟ البيانات الحالية هتتستبدل بـ "+
+      if(!confirm("استعادة النسخة الاحتياطية؟ البيانات الحالية سيتم استبدالها بـ "+
           s.employees.length+" موظف و"+s.entries.length+" قيد.")) return;
       state=normalizeState(s,true);
       saveState(); resetEmpForm(); resetEntryForm(); render();

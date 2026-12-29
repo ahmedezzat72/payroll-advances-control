@@ -67,11 +67,11 @@ check("html v2: import preview + JSON backup/restore + Excel export, no CDN",
       all(k in html for k in ["import-preview", "btn-backup", "file-restore",
                               "btn-export-excel", "buildSpreadsheetML", "rowsFromXlsx"])
       and "cdn.jsdelivr" not in html and "ExcelJS" not in html)
-check("readme v3: version note 2026-12-27",
-      "الإصدار v3 طلبات سلف واسترداد — 2026-12-27" in readme
-      and "الإصدار v2 للاستخدام الفعلي — 2026-12-27" in readme)
-check("readme v4: version note 2026-12-28 + lock/variance/bank",
-      "الإصدار v4 اعتماد فترة ومقارنة وتحويل بنكي — 2026-12-28" in readme
+check("readme v3: version note 27/12/2026",
+      "الإصدار v3 طلبات سلف واسترداد — 27/12/2026" in readme
+      and "الإصدار v2 للاستخدام الفعلي — 27/12/2026" in readme)
+check("readme v4: version note 28/12/2026 + lock/variance/bank",
+      "الإصدار v4 اعتماد فترة ومقارنة وتحويل بنكي — 28/12/2026" in readme
       and "سجل تدقيق" in readme and "الاستثناءات" in readme)
 check("html v4: period lock + variance + bank hooks",
       all(k in html for k in ["panel-period", "data-period-action", "transitionPeriod",
@@ -79,9 +79,9 @@ check("html v4: period lock + variance + bank hooks",
                               "emp-bank-name", "emp-bank-account", "btn-export-bank",
                               "audit-log", "variance-threshold", "مقارنة الفترات",
                               "تحويل بنكي", "migrateLegacyState"]))
-check("readme v5: version note 2026-12-29 + control center",
-      "الإصدار v5 مركز متابعة السلف — 2026-12-29" in readme
-      and "توقع استرداد لست فترات" in readme and "version 5" in readme)
+check("readme v5: version note 29/12/2026 + control center",
+      "الإصدار v5 مركز متابعة السلف — 29/12/2026" in readme
+      and "توقع الاسترداد لست فترات" in readme and "version 5" in readme)
 check("html v5: advance control center hooks + backup v5",
       all(k in html for k in ["panel-advance-control", "tab-advance-control",
                               "advanceControlCenter", "advanceAgingBuckets",

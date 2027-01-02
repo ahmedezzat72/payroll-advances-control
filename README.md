@@ -7,6 +7,16 @@
 
 > **التواريخ والاستيراد والتصدير:** التواريخ تظهر في الشاشات والطباعة وملفات Excel وCSV بصيغة يوم/شهر/سنة (مثال 05/12/2026)، وفي Excel هي خلايا تاريخ حقيقية بتنسيق dd/mm/yyyy والأرقام أرقام. الاستيراد يقبل CSV وExcel (.xls و.xlsx) بعناوين عربية أو إنجليزية، ويقبل التاريخ بصيغة 05/12/2026 أو بصيغة سنة-شهر-يوم أو خلية تاريخ جاهزة من Excel، مع معاينة وأخطاء مرقمة قبل الحفظ.
 
+## الإصدار v6 رقابة قبل الصرف — 02/01/2027
+
+- بطاقة «رقابة قبل الصرف» في تبويب اعتماد الفترة والتقارير: مؤشرات متحركين معلمين وبدون تفسير واستثناءات مفتوحة ومقبولة موثقة وجاهز للاعتماد نعم/لا وفرق فحص التحويل، وقائمة المتحركين المعلمين مرتبين بتنازلي القيمة المطلقة لتغير الصافي.
+- استثناءات بمفتاح ثابت لكل بند: بدون حساب بنكي، صافي صفر أو سالب، حساب بنكي مكرر بين موظفين (بند واحد لكل حساب مكرر فيه اكواد الموظفين)، تغير صافي معلم بدون تفسير، واستقطاعات اكبر من الاجمالي. بند التغير يختفي أول ما يتكتب سبب التغير في مقارنة الفترات.
+- كشف الحساب البنكي المكرر بتطبيع الحساب (حذف المسافات والشرطات وتكبير الحروف)، والحساب الفارغ لا يعد مكررا. صفوف الحساب المكرر تروح لاستثناءات ملف التحويل البنكي بسبب واضح ولا تدخل قيمة التحويل، وفرق الفحص (تحويل + استثناءات - صافي الكشف) يفضل صفر.
+- قبول موثق لكل بند مفتوح: اختيار البند واسم المسؤول وسبب القبول، ويتحفظ لكل فترة، والبند لا يغلق إلا بالاسم والسبب معا. البطاقة تحذر بوضوح لو فيه بنود مفتوحة وقت الاعتماد، لكنها لا تمنع الاعتماد فعليا ولا تغير سير اعتماد الفترة.
+- تصدير Excel من التطبيق فيه شيت «رقابة قبل الصرف» بالمؤشرات والمتحركين والاستثناءات وحالة القبول وفحص tie-out صفر. ملف Excel المرافق فيه الشيت نفسه بتفاصيل كل موظف بمعادلات حية (حساب مطبع وCOUNTIF للتكرار، بدون حساب، صافي غير موجب، تغير معلم بدون سبب من شيت مقارنة الفترات، استقطاعات اكبر من الاجمالي) ثم ملخص بعدد بنود كل نوع واعمدة قبول موثق صفراء وعدد مفتوح وجاهزية وفحص صفر، وشيت التحويل البنكي يستبعد الحساب المكرر من قيمة التحويل.
+- النسخة الاحتياطية JSON اصبحت version 6، والنسخ القديمة تقبل وتترحل تلقائيا بقبول موثق افتراضي فارغ بدون فقد بيانات.
+- لا حساب لضرائب كسب العمل أو التأمينات الاجتماعية في اي جزء من الإصدار، والقبول الموثق توثيق مراجعة داخلي وليس حكما قانونيا.
+
 ## الإصدار v5 مركز متابعة السلف — 29/12/2026
 
 - تبويب مركز متابعة السلف على كل الموظفين بدون تصفية، مقارنة بفترة المرتبات المختارة: بطاقات إجمالي المتبقي المفتوح والمستحق هذه الفترة والمتأخر والموقوف وتوقع ست فترات وعدد الموظفين بتنبيه.
@@ -97,6 +107,7 @@ https://ahmedezzat72.github.io/payroll-advances-control/
 | مقارنة الفترات | الحالي مقابل السابق لكل موظف وفرع مع تعليم فوق الحد وسبب |
 | تحويل بنكي | قيمة التحويل والاستثناءات وفحص الإجمالي مقابل صافي الكشف |
 | مركز متابعة السلف | أعمار الأقساط والمتأخرات وتوقع ست فترات ومتبقي كل موظف وتنبيهاته بمعادلات حية من جدول أقساط |
+| رقابة قبل الصرف | استثناءات قبل الاعتماد بمعادلات حية وقبول موثق يدوي وعدد مفتوح وفحص tie-out صفر |
 | فحوصات | فروق توازن لازم تكون صفرا قبل اعتماد الكشف |
 
 ## بداية سريعة
@@ -135,7 +146,7 @@ python3 tests/run_tests.py
 قبل اعتماد الكشف، الفروق دي كلها لازم تساوي **صفر** (في التطبيق وExcel معا):
 الإجمالي − الاستقطاعات − الصافي · مجموع الفروع − الإجمالي العام ·
 مجموع الأقسام − الإجمالي العام · مجموع سجل السلف والخصومات − استقطاعات الكشف ·
-سلف السجل − سلف الكشف · المرحلة في السجل − المرحلة في الكشف · مجموع فئات الأعمار − متبقي جدول الأقساط · متبقي جدول الأقساط − مجموع أرصدة الموظفين في مركز متابعة السلف.
+سلف السجل − سلف الكشف · المرحلة في السجل − المرحلة في الكشف · مجموع فئات الأعمار − متبقي جدول الأقساط · متبقي جدول الأقساط − مجموع أرصدة الموظفين في مركز متابعة السلف · رقابة قبل الصرف: تحويل بنكي + استثناءات التحويل − صافي الكشف، وبنود الاستثناءات − مفتوح − مقبول موثق.
 
 ## نطاق صادق — إيه اللي النظام ده مش هو
 
@@ -146,7 +157,7 @@ python3 tests/run_tests.py
 
 ## English summary
 
-**PayrollDesk v5 (29/12/2026)** adds an advance control center: aging buckets for open installments of disbursed advances (not yet due, due this period, overdue 1 period, overdue 2+ periods, held always separate), an oldest-first overdue list, a 6-period recovery forecast starting at the current period with overdue carried into the first period only and held shown separately, and a per-employee remaining-balance check against base salary with alerts for exceeding an editable internal threshold (default 100%), overdue, or held installments, plus zero checks tying schedule remaining to employee balances. It is a sheet in the Excel export and a live-formula sheet in the companion workbook; backup JSON is version 5 with old backups migrated. v4 (28/12/2026) adds period approval and locking (prepare, review, approve by someone other than the preparer, lock; documented unlock with reason and an audit log; locked periods block work-day/bonus/overtime and ledger edits), a current-vs-previous period variance report per employee and branch with an editable flag threshold and reason fields (also an Excel export sheet), and a bank-transfer CSV for approved/locked periods with a total/check row and missing-bank exceptions never silently dropped. Optional bank name/account fields with Arabic/English import headers and old-backup migration. The Excel companion gained variance and bank-transfer sheets; it records period status manually and does not itself enforce the lock. v3 (27/12/2026) added advance requests. PayrollDesk is a real-use payroll, advances & deductions
+**PayrollDesk v6 (02/01/2027)** adds pre-release control in the period-approval tab: flagged net-pay movers sorted by absolute change, exceptions with stable keys (missing bank account, non-positive net, one duplicate-bank item per normalized account shared by multiple employees, unexplained flagged mover, deductions above gross), and documented clearances that close an item only with both a responsible name and an acceptance reason. Duplicate accounts (normalized by removing spaces/hyphens and uppercasing; empty accounts never count as duplicates) move to bank-transfer exceptions and never enter the transfer total, keeping the transfer + exceptions - payroll net check at zero. The card warns when open items remain at approval time but does not itself block approval. It is a sheet in the Excel export and a live-formula sheet in the companion workbook; backup JSON is version 6 with older backups accepted and migrated. **PayrollDesk v5 (29/12/2026)** adds an advance control center: aging buckets for open installments of disbursed advances (not yet due, due this period, overdue 1 period, overdue 2+ periods, held always separate), an oldest-first overdue list, a 6-period recovery forecast starting at the current period with overdue carried into the first period only and held shown separately, and a per-employee remaining-balance check against base salary with alerts for exceeding an editable internal threshold (default 100%), overdue, or held installments, plus zero checks tying schedule remaining to employee balances. It is a sheet in the Excel export and a live-formula sheet in the companion workbook; backup JSON moved to version 5 in that release (now version 6, older backups still accepted). v4 (28/12/2026) adds period approval and locking (prepare, review, approve by someone other than the preparer, lock; documented unlock with reason and an audit log; locked periods block work-day/bonus/overtime and ledger edits), a current-vs-previous period variance report per employee and branch with an editable flag threshold and reason fields (also an Excel export sheet), and a bank-transfer CSV for approved/locked periods with a total/check row and missing-bank exceptions never silently dropped. Optional bank name/account fields with Arabic/English import headers and old-backup migration. The Excel companion gained variance and bank-transfer sheets; it records period status manually and does not itself enforce the lock. v3 (27/12/2026) added advance requests. PayrollDesk is a real-use payroll, advances & deductions
 control suite: empty start for new users with optional labelled SAMPLE data,
 double-confirmation reset, monthly payroll periods, advance approval statuses
 and deduction subtypes, Excel/CSV import with preview and numbered errors,

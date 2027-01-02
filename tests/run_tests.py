@@ -82,15 +82,27 @@ check("html v4: period lock + variance + bank hooks",
 check("readme v5: version note 29/12/2026 + control center",
       "الإصدار v5 مركز متابعة السلف — 29/12/2026" in readme
       and "توقع الاسترداد لست فترات" in readme and "version 5" in readme)
-check("html v5: advance control center hooks + backup v5",
+check("html v5: advance control center hooks",
       all(k in html for k in ["panel-advance-control", "tab-advance-control",
                               "advanceControlCenter", "advanceAgingBuckets",
                               "overdueInstallments", "recoveryForecast",
                               "employeeAdvanceBalances", "set-balance-alert",
                               "advance-aging-table", "advance-overdue-table",
                               "advance-forecast-table", "advance-employee-table",
-                              "مركز متابعة السلف", "version:5"])
-      and "PayrollDesk v5" in html)
+                              "مركز متابعة السلف"]))
+check("readme v6: version note 02/01/2027 + pre-release + JSON v6",
+      "الإصدار v6 رقابة قبل الصرف — 02/01/2027" in readme
+      and "قبول موثق" in readme and "version 6" in readme
+      and "الحساب الفارغ لا يعد مكررا" in readme)
+check("html v6: pre-release card + clearance form + backup v6",
+      all(k in html for k in ["pre-release-card", "pre-release-kpis",
+                              "pre-release-table", "pre-release-movers-table",
+                              "pre-release-clearance-form", "control-clearance-key",
+                              "control-clearance-by", "control-clearance-note",
+                              "preReleaseControl", "normalizeBankAccount",
+                              "duplicateBankAccounts", "controlClearances",
+                              "رقابة قبل الصرف", "جاهز للاعتماد", "version:6"])
+      and "PayrollDesk v6" in html)
 check("arabic text has no shadda in html/readme",
       "\u0651" not in html and "\u0651" not in readme)
 check("html v4: lock guards at edit points",
@@ -312,6 +324,56 @@ out.seedAcc=[seedAcc.totals.balances,seedAcc.totals.notYetDue,seedAcc.totals.ove
   seedAcc.forecast.map(r=>r.totalExpected)];
 out.badBalanceAlertErrs=validateStateData({employees:SEED.employees,entries:SEED.entries,
   settings:{standardDays:30,balanceAlertPct:-1},period:'2026-12'}).length;
+// v6 pre-release control: duplicate bank, movers, five exception types, clearances
+const dEmps=[
+ {id:'d1',code:'D1',name:'One',branch:'North',department:'D',baseSalary:10000,workDays:30,bonus:0,overtime:0,bankName:'B',bankAccount:' eg-123 '},
+ {id:'d2',code:'D2',name:'Two',branch:'North',department:'D',baseSalary:10000,workDays:30,bonus:0,overtime:0,bankName:'B',bankAccount:'EG 123'},
+ {id:'d3',code:'D3',name:'Three',branch:'South',department:'D',baseSalary:5000,workDays:30,bonus:0,overtime:0,bankName:'',bankAccount:''},
+ {id:'d4',code:'D4',name:'Four',branch:'South',department:'D',baseSalary:5000,workDays:30,bonus:0,overtime:0,bankName:'',bankAccount:'  '},
+ {id:'d5',code:'D5',name:'Five',branch:'South',department:'D',baseSalary:4000,workDays:30,bonus:0,overtime:0,bankName:'B',bankAccount:'EG999'}];
+const dEntries=[{id:'x1',employeeId:'d5',type:'advance',amount:5000,branchTaken:'South',date:'2026-12-05',status:'approved'}];
+const dInputs={'2026-11':{d1:{workDays:15,bonus:0,overtime:0}}};
+let meta3={}; transitionPeriod(meta3,'2026-12','prepare','Prep','','t1');
+transitionPeriod(meta3,'2026-12','review','Rev','','t2');
+transitionPeriod(meta3,'2026-12','approve','Boss','','t3');
+out.normAcct=[normalizeBankAccount(' eg-123 '),normalizeBankAccount('EG 123'),normalizeBankAccount('  ')];
+out.dupBank=bankTransfer(dEmps,dEntries,{standardDays:30},'2026-12',dInputs,meta3);
+const ctrl=preReleaseControl(dEmps,dEntries,{standardDays:30,varianceThresholdPct:10},
+  '2026-12',dInputs,meta3,{},{});
+out.ctrl=ctrl;
+out.ctrlTypes=ctrl.exceptions.map(x=>x.type).sort();
+out.ctrlKeys=ctrl.exceptions.map(x=>x.key);
+const ctrlIncomplete=preReleaseControl(dEmps,dEntries,{standardDays:30,varianceThresholdPct:10},
+  '2026-12',dInputs,meta3,{},{
+    'missing-bank:d3':{by:'Boss',note:'',at:'2027-01-02'},
+    'missing-bank:d4':{by:'',note:'سبب',at:'2027-01-02'},
+    'duplicate-bank:EG123':{by:'Boss',note:'حساب عائلة موثق',at:'2027-01-02'}});
+out.ctrlIncomplete={open:ctrlIncomplete.openCount,cleared:ctrlIncomplete.clearedCount,
+  ready:ctrlIncomplete.readyForApproval,
+  d3:ctrlIncomplete.exceptions.filter(x=>x.key==='missing-bank:d3')[0].cleared,
+  dup:ctrlIncomplete.exceptions.filter(x=>x.key==='duplicate-bank:EG123')[0]};
+const allClear={}; ctrl.exceptions.forEach(x=>{allClear[x.key]={by:'Boss',note:'راجعت وقبلت',at:'2027-01-02T10:00:00Z'};});
+const ctrlAll=preReleaseControl(dEmps,dEntries,{standardDays:30,varianceThresholdPct:10},
+  '2026-12',dInputs,meta3,{},allClear);
+out.ctrlAll={open:ctrlAll.openCount,cleared:ctrlAll.clearedCount,ready:ctrlAll.readyForApproval};
+// movers ordering + unexplained/unchanged on the v4 variance fixture
+const ctrlMovers=preReleaseControl(vEmps,vEntries,{standardDays:30,varianceThresholdPct:10},
+  '2026-12',vInputs,meta2,{v1:'مكافأة استثنائية'},{});
+out.ctrlMovers={movers:ctrlMovers.movers.map(m=>[m.code,m.changeNet,m.explained]),
+  unexplained:ctrlMovers.unexplainedCount,unchanged:ctrlMovers.unchangedCount,
+  keys:ctrlMovers.exceptions.map(x=>x.key)};
+const ctrlNoReason=preReleaseControl(vEmps,vEntries,{standardDays:30,varianceThresholdPct:10},
+  '2026-12',vInputs,meta2,{},{});
+out.ctrlNoReasonKeys=ctrlNoReason.exceptions.map(x=>x.key);
+// old JSON backup (version 5, no controlClearances) still accepted + migrated
+const oldPayload={app:'payroll-advances-control',version:5,
+  state:JSON.parse(JSON.stringify(oldState))};
+out.oldBackupValid=validateStateData(migrateLegacyState(oldPayload.state)).length;
+out.oldBackupClearances=oldPayload.state.controlClearances;
+// export sheet rows: indicators, exceptions, tie-out zero
+out.preSheetRows=preReleaseSheetRows(ctrl);
+out.seedControl=preReleaseControl(SEED.employees,SEED.entries,SEED.settings,
+  '2026-12',{},{},{},{});
 out.xml=buildSpreadsheetML([{name:'كشف',headers:['الاسم','الصافي'],rows:[['أحمد',4100],['TOTAL',4100]],totalRow:1}],'PayrollDesk','فترة 2026-12');
 console.log(JSON.stringify(out));
 """
@@ -467,6 +529,66 @@ if js_result:
     check("js v4: import bank headers Arabic + English/IBAN",
           o["impBankAr"] == ["بنك تجريبي", "EG999"]
           and o["impBankEn"] == ["Test Bank", "EG888"])
+    check("js v6: account normalization spaces/hyphens/case, empty stays empty",
+          o["normAcct"] == ["EG123", "EG123", ""])
+    check("js v6: duplicate bank rows to exceptions, never transfer, checkDiff 0",
+          [r["code"] for r in o["dupBank"]["rows"]] == []
+          and sorted(r["code"] for r in o["dupBank"]["exceptions"])
+              == ["D1", "D2", "D3", "D4", "D5"]
+          and all("مستخدم لاكتر من موظف" in r["reason"]
+                  for r in o["dupBank"]["exceptions"] if r["code"] in ("D1", "D2"))
+          and all("مكرر" not in r["reason"]
+                  for r in o["dupBank"]["exceptions"] if r["code"] in ("D3", "D4"))
+          and approx(o["dupBank"]["checkDiff"], 0)
+          and approx(o["dupBank"]["total"] + o["dupBank"]["exceptionsTotal"],
+                     o["dupBank"]["payrollNetTotal"]), str(o["dupBank"]))
+    check("js v6: five exception types with stable keys, one duplicate item",
+          sorted(set(o["ctrlTypes"])) == ["duplicate-bank", "missing-bank",
+              "nonpositive-net", "recovery-over-gross", "unexplained-mover"]
+          and o["ctrlKeys"].count("duplicate-bank:EG123") == 1
+          and "missing-bank:d3" in o["ctrlKeys"]
+          and "nonpositive-net:d5" in o["ctrlKeys"]
+          and "recovery-over-gross:d5" in o["ctrlKeys"]
+          and any(k.startswith("unexplained-mover:") for k in o["ctrlKeys"]),
+          str(o["ctrlKeys"]))
+    dup_item = [x for x in o["ctrl"]["exceptions"]
+                if x["type"] == "duplicate-bank"][0]
+    check("js v6: duplicate item carries employee codes + tie-out zero",
+          dup_item["employeeCodes"] == ["D1", "D2"]
+          and approx(o["ctrl"]["checkDiff"], 0)
+          and approx(o["ctrl"]["transferTotal"], o["dupBank"]["total"])
+          and o["ctrl"]["readyForApproval"] is False
+          and o["ctrl"]["openCount"] == len(o["ctrl"]["exceptions"]))
+    check("js v6: incomplete clearance stays open, complete closes",
+          o["ctrlIncomplete"]["d3"] is False
+          and o["ctrlIncomplete"]["dup"]["cleared"] is True
+          and o["ctrlIncomplete"]["dup"]["clearedBy"] == "Boss"
+          and o["ctrlIncomplete"]["cleared"] == 1
+          and o["ctrlIncomplete"]["ready"] is False, str(o["ctrlIncomplete"]))
+    check("js v6: all complete clearances -> readyForApproval",
+          o["ctrlAll"]["open"] == 0 and o["ctrlAll"]["ready"] is True
+          and o["ctrlAll"]["cleared"] == len(o["ctrl"]["exceptions"]))
+    check("js v6: movers sorted by abs change, unexplained + unchanged counts",
+          o["ctrlMovers"]["movers"] == [["V1", 4000, True], ["V3", 2500, False]]
+          and o["ctrlMovers"]["unexplained"] == 1
+          and o["ctrlMovers"]["unchanged"] == 1, str(o["ctrlMovers"]))
+    check("js v6: written variance reason removes unexplained-mover item",
+          "unexplained-mover:v1" in o["ctrlNoReasonKeys"]
+          and "unexplained-mover:v1" not in o["ctrlMovers"]["keys"]
+          and "unexplained-mover:v3" in o["ctrlMovers"]["keys"])
+    check("js v6: old state/backup migration adds controlClearances {}",
+          o["migrated"]["controlClearances"] == {}
+          and o["oldBackupValid"] == 0 and o["oldBackupClearances"] == {})
+    check("js v6: export sheet rows indicators/exceptions/tie-out zero",
+          any(r[0] == "مؤشر" and r[1] == "جاهز للاعتماد" for r in o["preSheetRows"])
+          and any(r[1] == "duplicate-bank:EG123" and r[6] == "مفتوح"
+                  for r in o["preSheetRows"])
+          and o["preSheetRows"][-1][5] == 0
+          and o["preSheetRows"][-1][6] == "✓ صفر", str(o["preSheetRows"][-1]))
+    check("js v6: SAMPLE control tie-out zero, totals unchanged",
+          approx(o["seedControl"]["checkDiff"], 0)
+          and approx(o["seedControl"]["payrollNetTotal"], 90870)
+          and approx(o["seedGross"], 132670) and approx(o["seedNet"], 90870))
 
 # ------------------------------------------------------------ sample-data.csv
 with open(os.path.join(ROOT, "sample-data.csv"), encoding="utf-8-sig", newline="") as f:
@@ -492,8 +614,8 @@ check("csv v2: status+period columns",
 try:
     from openpyxl import load_workbook
     wb = load_workbook(os.path.join(ROOT, "payroll-advances-control.xlsx"))
-    expected = ["شرح", "إعدادات", "موظفون", "سلف وخصومات", "كشف مرتبات", "ملخص فروع", "طلبات سلف واسترداد", "مقارنة الفترات", "تحويل بنكي", "مركز متابعة السلف", "فحص الفروق"]
-    check("xlsx: 11 Arabic sheets", wb.sheetnames == expected, str(wb.sheetnames))
+    expected = ["شرح", "إعدادات", "موظفون", "سلف وخصومات", "كشف مرتبات", "ملخص فروع", "طلبات سلف واسترداد", "مقارنة الفترات", "تحويل بنكي", "مركز متابعة السلف", "رقابة قبل الصرف", "فحص الفروق"]
+    check("xlsx: 12 Arabic sheets", wb.sheetnames == expected, str(wb.sheetnames))
     check("xlsx: all sheets RTL",
           all(wb[s].sheet_view.rightToLeft for s in expected))
     pay = wb["كشف مرتبات"]
@@ -563,6 +685,23 @@ try:
           and ctrl_ws["A8"].value == "موقوف"
           and ctrl_ws["D48"].value == "2027-01"
           and ctrl_ws["H48"].value == "لا", ctrl_formulas[:300])
+    pre_ws = wb["رقابة قبل الصرف"]
+    pre_formulas = " ".join(str(c.value) for row in pre_ws.iter_rows() for c in row
+                            if isinstance(c.value, str) and c.value.startswith("="))
+    check("xlsx v6: pre-release live formulas normalized COUNTIF + flags",
+          "SUBSTITUTE" in pre_formulas and "UPPER" in pre_formulas
+          and pre_formulas.count("COUNTIF") >= 10
+          and "مقارنة الفترات" in pre_formulas
+          and "تحويل بنكي" in pre_formulas
+          and pre_ws["A27"].value == "بدون حساب بنكي"
+          and pre_ws["A29"].value == "حساب بنكي مكرر بين موظفين")
+    check("xlsx v6: manual clearance columns yellow, bank duplicate helper",
+          pre_ws["D27"].fill.fgColor.rgb.endswith("FFF3B0")
+          and pre_ws["E27"].fill.fgColor.rgb.endswith("FFF3B0")
+          and pre_ws["G27"].fill.fgColor.rgb.endswith("FFF3B0")
+          and "SUBSTITUTE" in bank_formulas and "COUNTIF" in bank_formulas
+          and "مستخدم لاكتر من موظف" in bank_formulas
+          and wb.properties.title.startswith("PayrollDesk v6"))
     check("xlsx v2: payroll SUMIFS approved+period only",
           formulas.count('"معتمدة"') >= 36 and "إعدادات!$B$5" in formulas)
 except Exception as exc:  # noqa: BLE001
@@ -584,10 +723,10 @@ if soffice:
             from openpyxl import load_workbook
             wb2 = load_workbook(converted, data_only=True)
             chk = wb2["فحص الفروق"]
-            diffs = [chk.cell(row=r, column=2).value for r in range(3, 16)]
+            diffs = [chk.cell(row=r, column=2).value for r in range(3, 18)]
             check("libreoffice: all check diffs recalc to 0",
                   all(approx(d, 0) for d in diffs), str(diffs))
-            statuses = [chk.cell(row=r, column=3).value for r in range(3, 16)]
+            statuses = [chk.cell(row=r, column=3).value for r in range(3, 18)]
             check("libreoffice: all check statuses ✓ صفر",
                   all(s == "✓ صفر" for s in statuses), str(statuses))
             pay2 = wb2["كشف مرتبات"]
@@ -619,6 +758,19 @@ if soffice:
                   and ctrl2["J48"].value == "غير مستحق بعد",
                   f"aging={ctrl2['C4'].value}/{ctrl2['C9'].value} fc={ctrl2['A13'].value}/{ctrl2['E19'].value} "
                   f"bal={ctrl2['E24'].value}/{ctrl2['F24'].value} next={ctrl2['I24'].value}/{ctrl2['J24'].value}")
+            pre2 = wb2["رقابة قبل الصرف"]
+            check("libreoffice v6: pre-release counts + tie-out zero recalc",
+                  approx(pre2["C27"].value, 2)      # missing bank E07/E12
+                  and approx(pre2["C28"].value, 1)  # non-positive net E07
+                  and approx(pre2["C29"].value, 0)  # no duplicate SAMPLE account
+                  and approx(pre2["C31"].value, 1)  # deductions over gross E07
+                  and pre2["C39"].value == "لا"     # open items remain
+                  and approx(pre2["C43"].value, 0)  # tie-out check
+                  and pre2["D43"].value == "✓ صفر"
+                  and approx(pre2["C40"].value + pre2["C41"].value, 90870),
+                  f"missing={pre2['C27'].value} nonpos={pre2['C28'].value} "
+                  f"dup={pre2['C29'].value} recovery={pre2['C31'].value} "
+                  f"ready={pre2['C39'].value} check={pre2['C43'].value}")
             check("libreoffice: payroll totals gross/ded/net",
                   approx(pay2["J23"].value, 132670)
                   and approx(pay2["N23"].value, 41800)

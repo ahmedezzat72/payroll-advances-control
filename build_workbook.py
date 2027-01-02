@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-PayrollDesk v5 — Payroll, Advances & Deductions Control (real-use, SAMPLE seed)
+PayrollDesk v6 — Payroll, Advances & Deductions Control (real-use, SAMPLE seed)
 Standalone openpyxl builder for payroll-advances-control.xlsx
 
 Usage:  python3 build_workbook.py [output.xlsx]
@@ -158,7 +158,7 @@ wb = Workbook()
 
 # --------------------------------------------------------------------- شرح
 ws = sheet(wb, "شرح", [26, 95], first=True)
-title_row(ws, 1, 2, "PayrollDesk — التحكم في المرتبات والسلف والخصومات | SAMPLE")
+title_row(ws, 1, 2, "PayrollDesk v6 — التحكم في المرتبات والسلف والخصومات | SAMPLE")
 rows = [
     ("إيه ده؟", "نظام Excel تجريبي لإدارة كشف مرتبات شهري: أساسي متناسب مع أيام العمل، مكافآت وأوفرتايم، "
                 "وسجل سلف وخصومات وسلف مرحلة — بما فيها السلفة اللي اتاخدت من فرع غير فرع الموظف (عابرة للفروع)."),
@@ -175,6 +175,7 @@ rows = [
     ("تنبيهات", "صافي سالب، أو سلف عدت نسبة التحذير من الأساسي (قابلة للتعديل في الإعدادات) — بتظهر في عمود التنبيه."),
     ("شهر جديد", "غير «فترة المرتبات» في شيت «إعدادات» لشهر جديد (YYYY-MM)، عدل أيام العمل/المكافآت/الأوفرتايم، "
                  "وسجل قيود الشهر بتاريخها — الكشف يحسب قيود الفترة المختارة فقط."),
+    ("v6 رقابة قبل الصرف (2027-01-02)", "شيت رقابة قبل الصرف: تفاصيل كل موظف بمعادلات حية من الموظفين وكشف المرتبات ومقارنة الفترات — بدون حساب، صافي صفر أو سالب، حساب بنكي مكرر بعد تطبيع الحساب بحذف المسافات والشرطات وتكبير الحروف (والحساب الفارغ لا يعد مكررا)، تغير صافي معلم بدون سبب، واستقطاعات اكبر من الاجمالي. تحت التفاصيل ملخص بعدد بنود كل نوع واعمدة قبول موثق صفراء (عدد مقبول واسم المسؤول وسبب القبول) وعدد مفتوح وجاهزية الاعتماد وفحص tie-out صفر. الحساب المكرر خارج قيمة التحويل في شيت تحويل بنكي ويظهر في الاستثناءات. القبول لا يغير ارقام المرتب ولا حساب لضرائب أو تأمينات اجتماعية هنا."),
     ("v5 مركز متابعة السلف (2026-12-29)", "شيت مركز متابعة السلف: أعمار الأقساط المتبقية مقارنة بفترة الإعدادات (غير مستحق بعد، مستحق هذه الفترة، متأخر فترة، متأخر فترتين أو أكثر، موقوف منفصل)، توقع استرداد ست فترات تبدأ بالفترة الحالية والمتأخر مرحل في أول فترة، ومتبقي كل موظف مقابل اساسيه مع تنبيهات التجاوز والتاخر والإيقاف. جدول الأقساط اسفل الشيت اصفر للادخال والباقي معادلات حية. حد التنبيه سياسة داخلية وليس حسابا قانونيا."),
     ("v4 اعتماد فترة ومقارنة وتحويل بنكي (2026-12-28)", "في تطبيق الويب: تجهيز ثم مراجعة ثم اعتماد باسم مختلف عن المعد ثم قفل يمنع التعديل، وفتح القفل بسبب في سجل تدقيق. شيت مقارنة الفترات يقارن الحالي بالسابق ويعلم التغير فوق الحد مع سبب، وشيت تحويل بنكي يبين الجاهز والاستثناءات وفحص الإجمالي. ملف Excel لا يفرض القفل بنفسه، القفل الفعلي في تطبيق الويب."),
     ("v3 طلبات سلف واسترداد (2026-12-27)", "طلب باعتماد مدير ثم مالية باسمين مختلفين وصرف منفصل وجدول أقساط وحارس صافي بسياسة داخلية قابلة للتعديل. النسب ليست حكما قانونيا."),
@@ -494,10 +495,11 @@ note_row(ws, r + 1, 18, "الخصومات تشمل الخصومات والسلف
 ws.sheet_properties.tabColor = BURGUNDY
 
 # ------------------------------------------------------ تحويل بنكي v4
-ws = sheet(wb, "تحويل بنكي", [10, 20, 18, 26, 14, 16, 34, 12, 26])
-title_row(ws, 1, 9, "ملف التحويل البنكي v4 — SAMPLE (يصدر من التطبيق لفترة معتمدة أو مقفلة فقط)")
+ws = sheet(wb, "تحويل بنكي", [10, 20, 18, 26, 14, 16, 38, 12, 26, 26, 16])
+title_row(ws, 1, 11, "ملف التحويل البنكي v4 + حساب مكرر v6 — SAMPLE (يصدر من التطبيق لفترة معتمدة أو مقفلة فقط)")
 header_row(ws, 2, ["الكود", "الاسم", "اسم البنك", "رقم الحساب أو IBAN", "الصافي",
-                   "قيمة التحويل", "استثناء", "الفترة", "المرجع"])
+                   "قيمة التحويل", "استثناء", "الفترة", "المرجع",
+                   "الحساب المطبع", "حساب مكرر؟"])
 for i in range(EMP_ROWS):
     r = 3 + i
     guard = f'IF(موظفون!$A{r}="","",'
@@ -506,9 +508,17 @@ for i in range(EMP_ROWS):
     put(ws, r, 3, f'={guard}موظفون!$J{r})', fill=BLUE)
     put(ws, r, 4, f'={guard}موظفون!$K{r})', fill=BLUE)
     put(ws, r, 5, f'={guard}{PAY}!$O{r})', fill=BLUE, fmt=MONEY)
-    put(ws, r, 6, f'={guard}IF(OR($D{r}="",$E{r}<=0),0,$E{r}))', fill=BLUE, fmt=MONEY, font=BOLD)
+    # Normalized account: remove spaces and hyphens, uppercase. Empty stays
+    # empty and is never counted as a duplicate (COUNTIF guard below).
+    put(ws, r, 10, f'={guard}IF($D{r}="","",UPPER(SUBSTITUTE(SUBSTITUTE($D{r}," ",""),"-",""))))',
+        fill=BLUE)
+    put(ws, r, 11, f'={guard}IF(AND($J{r}<>"",COUNTIF($J$3:$J${2 + EMP_ROWS},$J{r})>1),"نعم","لا"))',
+        fill=BLUE, align=CENTER)
+    put(ws, r, 6, f'={guard}IF(OR($D{r}="",$K{r}="نعم",$E{r}<=0),0,$E{r}))',
+        fill=BLUE, fmt=MONEY, font=BOLD)
     put(ws, r, 7, f'={guard}IF($D{r}="","بيانات بنكية ناقصة: رقم الحساب أو IBAN غير مسجل",'
-                   f'IF($E{r}<=0,"الصافي صفر أو سالب ولا يصلح للتحويل","")))', fill=BLUE)
+                   f'IF($K{r}="نعم","حساب بنكي مكرر: الحساب مستخدم لاكتر من موظف — راجع قبل التحويل",'
+                   f'IF($E{r}<=0,"الصافي صفر أو سالب ولا يصلح للتحويل",""))))', fill=BLUE)
     put(ws, r, 8, f'={guard}{PERIOD})', fill=BLUE, align=CENTER)
     put(ws, r, 9, f'={guard}"PAYROLL-"&{PERIOD}&"-"&$A{r})', fill=BLUE)
 BANK_LAST = 2 + EMP_ROWS
@@ -525,10 +535,10 @@ put(ws, tr + 2, 2, "فرق الفحص (تحويل + استثناءات - صاف�
 put(ws, tr + 2, 5, f"=ROUND($F{BANK_TOTAL_ROW}+$E{BANK_EXC_ROW}-$E{BANK_TOTAL_ROW},2)",
     fill=BLUE, fmt=MONEY, font=BOLD)
 BANK_CHECK_ROW = tr + 2
-ws.auto_filter.ref = f"A2:I{BANK_LAST}"
+ws.auto_filter.ref = f"A2:K{BANK_LAST}"
 ws.freeze_panes = "C3"
 ws.print_title_rows = "1:2"
-note_row(ws, tr + 4, 9, "الاستثناءات لا تحذف بصمت: من بدون حساب أو صافي صفر أو سالب يظهر بسبب. "
+note_row(ws, tr + 4, 11, "الاستثناءات لا تحذف بصمت: من بدون حساب أو حسابه مكرر مع موظف آخر أو صافي صفر أو سالب يظهر بسبب ولا يدخل قيمة التحويل. الحساب المطبع يحذف المسافات والشرطات ويكبر الحروف قبل المقارنة، والحساب الفارغ لا يعد مكررا. "
                         "صيغة CSV في تطبيق الويب عامة، راجع متطلبات بنكك قبل الرفع. "
                         "حالة الفترة في الإعدادات تسجيل يدوي هنا والقفل الفعلي في التطبيق.")
 ws.sheet_properties.tabColor = GOLD
@@ -690,6 +700,141 @@ ws.sheet_properties.tabColor = BURGUNDY
 CTRL = "'مركز متابعة السلف'"
 
 
+
+# ------------------------------------------------- رقابة قبل الصرف v6
+# Detail first (one row per employee, live formulas), then a summary by
+# exception type with manual documented-clearance columns (yellow), then
+# indicators and the bank-transfer tie-out. A duplicate account is counted
+# once per normalized account (first occurrence column N), mirroring the app.
+ws = sheet(wb, "رقابة قبل الصرف",
+           [10, 20, 26, 26, 12, 14, 16, 14, 13, 15, 13, 19, 21, 17, 24])
+title_row(ws, 1, 15, "رقابة قبل الصرف v6 — استثناءات وقبول موثق قبل الاعتماد | SAMPLE")
+header_row(ws, 2, ["الكود", "الاسم", "رقم الحساب كما هو", "الحساب المطبع",
+                   "تكرار الحساب", "الإجمالي", "إجمالي الاستقطاعات", "الصافي",
+                   "بدون حساب؟", "صافي صفر أو سالب؟", "حساب مكرر؟",
+                   "استقطاعات أكبر من الإجمالي؟", "تغير معلم بدون سبب؟",
+                   "بند حساب مكرر (واحد لكل حساب)", "سبب التغير من المقارنة"])
+PRE_FIRST, PRE_LAST = 3, 2 + EMP_ROWS
+VAR = "'مقارنة الفترات'"
+for i in range(EMP_ROWS):
+    r = PRE_FIRST + i
+    guard = f'IF(موظفون!$A{r}="","",'
+    put(ws, r, 1, f'={guard}موظفون!$A{r})', fill=BLUE, align=CENTER)
+    put(ws, r, 2, f'={guard}موظفون!$B{r})', fill=BLUE)
+    put(ws, r, 3, f'={guard}موظفون!$K{r})', fill=BLUE)
+    put(ws, r, 4, f'={guard}IF($C{r}="","",UPPER(SUBSTITUTE(SUBSTITUTE($C{r}," ",""),"-",""))))',
+        fill=BLUE)
+    put(ws, r, 5, f'={guard}IF($D{r}="","",COUNTIF($D${PRE_FIRST}:$D${PRE_LAST},$D{r})))',
+        fill=BLUE, align=CENTER)
+    put(ws, r, 6, f'={guard}{PAY}!$J{r})', fill=BLUE, fmt=MONEY)
+    put(ws, r, 7, f'={guard}{PAY}!$N{r})', fill=BLUE, fmt=MONEY)
+    put(ws, r, 8, f'={guard}{PAY}!$O{r})', fill=BLUE, fmt=MONEY, font=BOLD)
+    put(ws, r, 9, f'={guard}IF($C{r}="","نعم","لا"))', fill=BLUE, align=CENTER)
+    put(ws, r, 10, f'={guard}IF($H{r}<=0,"نعم","لا"))', fill=BLUE, align=CENTER)
+    put(ws, r, 11, f'={guard}IF(AND($D{r}<>"",$E{r}>1),"نعم","لا"))',
+        fill=BLUE, align=CENTER)
+    put(ws, r, 12, f'={guard}IF($G{r}>$F{r},"نعم","لا"))', fill=BLUE, align=CENTER)
+    put(ws, r, 13, f'={guard}IF(AND(ISNUMBER(SEARCH("فوق الحد",{VAR}!$Q{r})),'
+                   f'{VAR}!$R{r}=""),"نعم","لا"))', fill=BLUE, align=CENTER)
+    put(ws, r, 14, f'={guard}IF(AND($D{r}<>"",$E{r}>1,'
+                   f'COUNTIF($D${PRE_FIRST}:$D{r},$D{r})=1),"نعم","لا"))',
+        fill=BLUE, align=CENTER)
+    put(ws, r, 15, f'={guard}{VAR}!$R{r})', fill=BLUE)
+PRE_TOTAL_ROW = PRE_LAST + 1
+put(ws, PRE_TOTAL_ROW, 2, "الإجمالي وعدد العلامات", fill=TOTAL_FILL, font=BOLD)
+for col in (6, 7, 8):
+    L = get_column_letter(col)
+    put(ws, PRE_TOTAL_ROW, col, f"=SUM({L}{PRE_FIRST}:{L}{PRE_LAST})",
+        fill=BLUE, fmt=MONEY, font=BOLD)
+for col in (9, 10, 11, 12, 13, 14):
+    L = get_column_letter(col)
+    put(ws, PRE_TOTAL_ROW, col,
+        f'=COUNTIF({L}{PRE_FIRST}:{L}{PRE_LAST},"نعم")',
+        fill=BLUE, font=BOLD, align=CENTER)
+ws.auto_filter.ref = f"A2:O{PRE_LAST}"
+# --- summary by exception type + manual documented clearance (yellow)
+sr = PRE_TOTAL_ROW + 2
+put(ws, sr, 1, "ملخص الاستثناءات والقبول الموثق — الأصفر قبول يدوي موثق",
+    fill=TOTAL_FILL, font=BOLD)
+hr = sr + 1
+for c1, c2, label in ((1, 2, "نوع الاستثناء"), (3, 3, "عدد البنود"),
+                      (4, 4, "مقبول موثق (عدد يدوي)"), (5, 6, "قبلها مين"),
+                      (7, 9, "سبب القبول"), (10, 10, "مفتوح"),
+                      (11, 11, "مقبول محسوب")):
+    if c2 > c1:
+        ws.merge_cells(start_row=hr, start_column=c1, end_row=hr, end_column=c2)
+    c = put(ws, hr, c1, label, fill=HEADER_FILL, font=WHITE_BOLD, align=CENTER)
+PRE_TYPES = [("بدون حساب بنكي", "I"), ("صافي صفر أو سالب", "J"),
+             ("حساب بنكي مكرر بين موظفين", "N"),
+             ("تغير صافي معلم بدون تفسير", "M"),
+             ("استقطاعات أكبر من الإجمالي", "L")]
+PRE_SUM_FIRST = hr + 1
+for i, (label, col) in enumerate(PRE_TYPES):
+    r = PRE_SUM_FIRST + i
+    ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=2)
+    put(ws, r, 1, label, font=BOLD)
+    put(ws, r, 3, f'=COUNTIF({col}{PRE_FIRST}:{col}{PRE_LAST},"نعم")',
+        fill=BLUE, font=BOLD, align=CENTER)
+    put(ws, r, 4, 0, fill=YELLOW, align=CENTER)
+    ws.merge_cells(start_row=r, start_column=5, end_row=r, end_column=6)
+    put(ws, r, 5, None, fill=YELLOW)
+    ws.merge_cells(start_row=r, start_column=7, end_row=r, end_column=9)
+    put(ws, r, 7, None, fill=YELLOW)
+    put(ws, r, 11, f'=MAX(0,MIN($C{r},IF(AND($E{r}<>"",$G{r}<>""),$D{r},0)))',
+        fill=BLUE, align=CENTER)
+    put(ws, r, 10, f"=$C{r}-$K{r}", fill=BLUE, font=BOLD, align=CENTER)
+PRE_SUM_LAST = PRE_SUM_FIRST + len(PRE_TYPES) - 1
+PRE_SUM_TOTAL = PRE_SUM_LAST + 1
+ws.merge_cells(start_row=PRE_SUM_TOTAL, start_column=1,
+               end_row=PRE_SUM_TOTAL, end_column=2)
+put(ws, PRE_SUM_TOTAL, 1, "الإجمالي", fill=TOTAL_FILL, font=BOLD)
+for col in (3, 4, 10, 11):
+    L = get_column_letter(col)
+    put(ws, PRE_SUM_TOTAL, col, f"=SUM({L}{PRE_SUM_FIRST}:{L}{PRE_SUM_LAST})",
+        fill=BLUE, font=BOLD, align=CENTER)
+# --- indicators + tie-out
+ir = PRE_SUM_TOTAL + 2
+put(ws, ir, 1, "مؤشرات رقابة قبل الصرف وفحص tie-out", fill=TOTAL_FILL, font=BOLD)
+PRE_IND = [
+    ("متحركين معلمين فوق حد التعليم",
+     f'=COUNTIF({VAR}!$Q${PRE_FIRST}:$Q${PRE_LAST},"*فوق الحد*")', None),
+    ("متحركين بدون تفسير", f"=$C${PRE_SUM_FIRST + 3}", None),
+    ("استثناءات مفتوحة", f"=$J${PRE_SUM_TOTAL}", None),
+    ("مقبولة موثقة", f"=$K${PRE_SUM_TOTAL}", None),
+    ("جاهز للاعتماد", f'=IF($J${PRE_SUM_TOTAL}=0,"نعم","لا")', None),
+    ("إجمالي التحويل البنكي", f"='تحويل بنكي'!F{BANK_TOTAL_ROW}", MONEY),
+    ("إجمالي استثناءات التحويل", f"='تحويل بنكي'!E{BANK_EXC_ROW}", MONEY),
+    ("صافي الكشف", f"={PAY}!O{PAY_TOTAL_ROW}", MONEY),
+]
+PRE_IND_FIRST = ir + 1
+for i, (label, formula, fmt) in enumerate(PRE_IND):
+    r = PRE_IND_FIRST + i
+    ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=2)
+    put(ws, r, 1, label, font=BOLD)
+    put(ws, r, 3, formula, fill=BLUE, fmt=fmt, font=BOLD, align=CENTER)
+PRE_CHECK_ROW = PRE_IND_FIRST + len(PRE_IND)
+ws.merge_cells(start_row=PRE_CHECK_ROW, start_column=1,
+               end_row=PRE_CHECK_ROW, end_column=2)
+put(ws, PRE_CHECK_ROW, 1, "فرق الفحص (تحويل + استثناءات - صافي الكشف)",
+    fill=TOTAL_FILL, font=BOLD)
+put(ws, PRE_CHECK_ROW, 3,
+    f"=ROUND($C${PRE_IND_FIRST + 5}+$C${PRE_IND_FIRST + 6}-$C${PRE_IND_FIRST + 7},2)",
+    fill=BLUE, fmt=MONEY, font=BOLD, align=CENTER)
+put(ws, PRE_CHECK_ROW, 4,
+    f'=IF(ABS($C${PRE_CHECK_ROW})<0.005,"✓ صفر","⛔ فرق — راجع")',
+    fill=BLUE, font=BOLD, align=CENTER)
+note_row(ws, PRE_CHECK_ROW + 2, 15,
+         "الحساب المطبع يحذف المسافات والشرطات ويكبر الحروف قبل مقارنة التكرار بـCOUNTIF، "
+         "والحساب الفارغ لا يعد مكررا. بند الحساب المكرر يحسب مرة واحدة لكل حساب مكرر. "
+         "القبول الموثق لا يحسب إلا بعدد مقبول واسم مسؤول وسبب قبول مكتوبين في الأعمدة الصفرا، "
+         "واكتب سبب تغير الصافي في شيت مقارنة الفترات فيختفي بند التغير بدون تفسير. "
+         "القبول لا يغير أرقام المرتب، ولا حساب لضرائب أو تأمينات اجتماعية في هذا الشيت.")
+ws.freeze_panes = "C3"
+ws.print_title_rows = "1:2"
+ws.sheet_properties.tabColor = BURGUNDY
+PRE = "'رقابة قبل الصرف'"
+
+
 # ----------------------------------------------------------------- فحص الفروق
 ws = sheet(wb, "فحص الفروق", [58, 20, 22])
 title_row(ws, 1, 3, "فحص الفروق — الفرق لازم يساوي صفر قبل اعتماد الكشف")
@@ -723,6 +868,10 @@ checks = [
      f"={CTRL}!C{AGING_TOTAL_ROW}-{CTRL}!I{INST_TOTAL_ROW}"),
     ("متبقي جدول الأقساط − مجموع أرصدة الموظفين = صفر",
      f"={CTRL}!I{INST_TOTAL_ROW}-{CTRL}!E{BAL_TOTAL_ROW}"),
+    ("رقابة قبل الصرف tie-out: تحويل + استثناءات − صافي الكشف = صفر",
+     f"={PRE}!C{PRE_CHECK_ROW}"),
+    ("بنود استثناءات الرقابة − مفتوح − مقبول موثق = صفر",
+     f"={PRE}!C{PRE_SUM_TOTAL}-{PRE}!J{PRE_SUM_TOTAL}-{PRE}!K{PRE_SUM_TOTAL}"),
     ("عدد موظفين الفروع − عدد موظفين الكشف = صفر",
      f"='ملخص فروع'!B{branch_total_row}-SUMPRODUCT(--({PAY}!A3:A{PAY_LAST}<>\"\"))"),
 ]
@@ -743,7 +892,7 @@ ws.freeze_panes = "A3"
 ws.sheet_properties.tabColor = "2E7D5B"
 
 wb.properties.creator = "Ahmed Ezzat Ahmed"
-wb.properties.title = "PayrollDesk v5 — Payroll, Advances & Deductions Control"
+wb.properties.title = "PayrollDesk v6 — Payroll, Advances & Deductions Control"
 wb.properties.description = ("Fictional SAMPLE payroll/advances workbook. Editable assumptions; "
                              "does not calculate statutory taxes or social insurance.")
 wb.active = wb["شرح"]
